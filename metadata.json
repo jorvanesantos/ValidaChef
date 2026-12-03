@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "ValidaChef",
+  "description": "Sistema de Gestão de Insumos para Restaurantes e Dark Kitchens.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
