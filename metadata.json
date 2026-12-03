@@ -1,6 +1,6 @@
 {
   "name": "ValidaChef",
-  "description": "Sistema de Gestão de Insumos para Restaurantes e Dark Kitchens.",
+  "description": "Sistema de gestão de insumos, lotes e controle de validade para restaurantes e dark kitchens.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

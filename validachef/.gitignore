@@ -1,8 +1,5 @@
-# ==========================================
-# Diretórios de build e saída do Maven
-# ==========================================
+# Maven
 target/
-!.mvn/wrapper/maven-wrapper.jar
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -13,41 +10,51 @@ buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
 
-# ==========================================
-# Arquivos compilados e pacotes Java
-# ==========================================
+# Java
 *.class
+*.log
+*.ctxt
+.mtj.tmp/
 *.jar
 *.war
-*.ear
 *.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
 hs_err_pid*
 replay_pid*
 
-# ==========================================
-# Visual Studio Code
-# ==========================================
-.vscode/
-*.code-workspace
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
 
-# ==========================================
-# Arquivos de ambiente e configurações locais sensíveis
-# ==========================================
+# Eclipse
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+
+# Sistema Operacional e Variáveis Locais
+.DS_Store
+Thumbs.db
 .env
 .env.local
 application-local.properties
-
-# ==========================================
-# Logs e arquivos temporários
-# ==========================================
-*.log
-logs/
-*.tmp
-*.bak
-
-# ==========================================
-# Sistema Operacional
-# ==========================================
-.DS_Store
-Thumbs.db
-desktop.ini

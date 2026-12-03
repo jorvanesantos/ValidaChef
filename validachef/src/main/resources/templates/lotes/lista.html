@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lotes e Validade')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('lotes')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Lotes e Validade', 'Registrar Lote', '/lotes/novo')}"></header>
+
+        <main class="content-wrapper">
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Lotes em estoque</h1>
+                    <p class="page-subtitle">Lotes ativos com saldo, ordenados da validade mais próxima para a mais distante.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <div class="toolbar" data-table-filter="#tabela-lotes">
+                    <div class="filter-group">
+                        <input type="search"
+                               data-search-input
+                               class="form-control"
+                               placeholder="Buscar por lote, insumo ou fornecedor...">
+                    </div>
+                    <div class="segmented-control" role="group" aria-label="Filtrar por situação de validade">
+                        <button type="button" class="segmented-btn active" data-status-filter="TODOS">Todos</button>
+                        <button type="button" class="segmented-btn" data-status-filter="VENCIDO">Vencidos</button>
+                        <button type="button" class="segmented-btn" data-status-filter="VENCE_HOJE">Vence hoje</button>
+                        <button type="button" class="segmented-btn" data-status-filter="PROXIMO_DO_VENCIMENTO">Próximos</button>
+                        <button type="button" class="segmented-btn" data-status-filter="DENTRO_DO_PRAZO">No prazo</button>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(lotes)}" class="empty-state">
+                    <h3 class="empty-title">Nenhum lote disponível em estoque</h3>
+                    <p class="empty-description">Registre a entrada de um novo lote para acompanhar a validade e controlar as saídas do estoque.</p>
+                    <a th:href="@{/lotes/novo}" class="btn btn-primary">Registrar primeiro lote</a>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(lotes)}" class="table-scroll">
+                    <table id="tabela-lotes" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Código do lote</th>
+                            <th>Insumo</th>
+                            <th>Fornecedor / Local</th>
+                            <th class="text-right">Saldo atual</th>
+                            <th>Entrada</th>
+                            <th>Validade</th>
+                            <th>Situação</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${lotes}"
+                            th:attr="data-status=${item.statusValidade.name()},
+                                     data-search-text=${item.lote.codigoLote + ' ' + item.lote.insumo.nome + ' ' + (item.lote.fornecedor != null ? item.lote.fornecedor : '') + ' ' + (item.lote.localArmazenamento != null ? item.lote.localArmazenamento : '')}">
+                            <td class="mono" th:text="${item.lote.codigoLote}">LOTE-01</td>
+                            <td>
+                                <div th:text="${item.lote.insumo.nome}">Insumo</div>
+                                <div class="meta-inline" th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
+                            </td>
+                            <td>
+                                <div th:text="${item.lote.fornecedor != null ? item.lote.fornecedor : 'Fornecedor não informado'}">Fornecedor</div>
+                                <div class="meta-inline" th:text="${item.lote.localArmazenamento != null ? item.lote.localArmazenamento : 'Local não informado'}">Local</div>
+                            </td>
+                            <td class="text-right num"
+                                th:text="${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td class="mono" th:text="${#temporals.format(item.lote.dataEntrada, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td>
+                                <div class="mono" th:text="${#temporals.format(item.lote.dataValidade, 'dd/MM/yyyy')}">10/01/2026</div>
+                                <div class="meta-inline num" th:text="${item.descricaoPrazo}">Em 5 dia(s)</div>
+                            </td>
+                            <td>
+                                <span class="status-label"
+                                      th:classappend="${item.statusValidade.name() == 'VENCIDO'} ? 'status-danger' : (${item.statusValidade.name() == 'DENTRO_DO_PRAZO'} ? 'status-ok' : 'status-warn')"
+                                      th:text="${item.statusValidade.descricao}">Status</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="row-actions">
+                                    <form th:action="@{/lotes/{id}/descartar(id=${item.lote.id})}"
+                                          method="post"
+                                          data-confirm-title="Descartar saldo do lote"
+                                          data-confirm-message="Confirma o descarte integral do saldo restante deste lote por vencimento ou perda?">
+                                        <input type="hidden" name="retorno" value="/lotes">
+                                        <button type="submit" class="btn btn-danger-ghost">Descartar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" data-filter-empty hidden>
+                        <h3 class="empty-title">Nenhum lote corresponde ao filtro</h3>
+                        <p class="empty-description">Selecione outro status ou altere o texto da busca.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>

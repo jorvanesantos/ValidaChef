@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Painel de Validade')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Painel de Validade', 'Registrar Lote', '/lotes/novo')}"></header>
+
+        <main class="content-wrapper">
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Controle operacional de validade</h1>
+                    <p class="page-subtitle">Acompanhamento de lotes próximos do vencimento e níveis mínimos de estoque.</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/movimentacoes}" class="btn btn-secondary">Dar baixa no estoque</a>
+                    <a th:href="@{/insumos/novo}" class="btn btn-secondary">Novo Insumo</a>
+                </div>
+            </div>
+
+            <section class="metrics-grid" aria-label="Resumo operacional">
+                <div class="metric-cell">
+                    <span class="metric-label">Insumos ativos</span>
+                    <span class="metric-value" th:text="${totalInsumos}">0</span>
+                    <span class="metric-note">Itens cadastrados em operação</span>
+                </div>
+                <div class="metric-cell">
+                    <span class="metric-label">Abaixo do mínimo</span>
+                    <span class="metric-value"
+                          th:classappend="${insumosAbaixoMinimoCount > 0} ? 'status-warn' : ''"
+                          th:text="${insumosAbaixoMinimoCount}">0</span>
+                    <span class="metric-note">Necessitam reposição</span>
+                </div>
+                <div class="metric-cell">
+                    <span class="metric-label">Vencendo em breve</span>
+                    <span class="metric-value"
+                          th:classappend="${lotesProximosCount > 0} ? 'status-warn' : ''"
+                          th:text="${lotesProximosCount}">0</span>
+                    <span class="metric-note">Priorizar consumo imediato</span>
+                </div>
+                <div class="metric-cell">
+                    <span class="metric-label">Lotes vencidos</span>
+                    <span class="metric-value"
+                          th:classappend="${lotesVencidosCount > 0} ? 'status-danger' : ''"
+                          th:text="${lotesVencidosCount}">0</span>
+                    <span class="metric-note">Aguardando descarte</span>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="titulo-alertas">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="titulo-alertas" class="panel-title">Lotes em alerta ou vencidos</h2>
+                        <p class="panel-subtitle">Ordenados da menor data de validade para a maior.</p>
+                    </div>
+                    <a th:href="@{/lotes}" class="btn btn-secondary">Ver todos os lotes</a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(lotesEmAlerta)}" class="empty-state">
+                    <h3 class="empty-title">Nenhum lote vencido ou próximo do vencimento</h3>
+                    <p class="empty-description">Os lotes ativos estão dentro do prazo de segurança ou ainda não foram registrados no estoque.</p>
+                    <a th:if="${totalInsumos == 0}" th:href="@{/insumos/novo}" class="btn btn-primary">Cadastrar primeiro insumo</a>
+                    <a th:if="${totalInsumos > 0}" th:href="@{/lotes/novo}" class="btn btn-primary">Registrar primeiro lote</a>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(lotesEmAlerta)}" class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Lote</th>
+                            <th>Insumo</th>
+                            <th>Local</th>
+                            <th class="text-right">Saldo atual</th>
+                            <th>Validade</th>
+                            <th>Situação</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${lotesEmAlerta}">
+                            <td class="mono" th:text="${item.lote.codigoLote}">LOTE-01</td>
+                            <td>
+                                <div th:text="${item.lote.insumo.nome}">Insumo</div>
+                                <div class="meta-inline" th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
+                            </td>
+                            <td th:text="${item.lote.localArmazenamento != null ? item.lote.localArmazenamento : 'Não informado'}">-</td>
+                            <td class="text-right num"
+                                th:text="${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td class="mono" th:text="${#temporals.format(item.lote.dataValidade, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td>
+                                <span class="status-label"
+                                      th:classappend="${item.statusValidade.name() == 'VENCIDO'} ? 'status-danger' : 'status-warn'"
+                                      th:text="${item.statusValidade.descricao}">Status</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="row-actions">
+                                    <form th:if="${item.statusValidade.name() == 'VENCIDO'}"
+                                          th:action="@{/lotes/{id}/descartar(id=${item.lote.id})}"
+                                          method="post"
+                                          data-confirm-title="Descartar lote vencido"
+                                          data-confirm-message="Confirma o descarte integral do saldo restante deste lote vencido?">
+                                        <input type="hidden" name="retorno" value="/dashboard">
+                                        <button type="submit" class="btn btn-danger-ghost">Descartar</button>
+                                    </form>
+                                    <a th:if="${item.statusValidade.name() != 'VENCIDO'}"
+                                       th:href="@{/movimentacoes}"
+                                       class="btn btn-link">Dar baixa</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="split-grid">
+                <section class="panel" aria-labelledby="titulo-reposicao">
+                    <div class="panel-header">
+                        <div>
+                            <h2 id="titulo-reposicao" class="panel-title">Insumos abaixo do mínimo</h2>
+                            <p class="panel-subtitle">Itens que exigem nova compra ou reposição.</p>
+                        </div>
+                        <a th:href="@{/insumos}" class="btn btn-link">Gerenciar insumos</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(insumosAbaixoMinimo)}" class="empty-state">
+                        <h3 class="empty-title">Estoque mínimo atendido</h3>
+                        <p class="empty-description">Nenhum insumo ativo está abaixo do nível mínimo definido.</p>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(insumosAbaixoMinimo)}" class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Insumo</th>
+                                <th class="text-right">Atual</th>
+                                <th class="text-right">Mínimo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="resumo : ${insumosAbaixoMinimo}">
+                                <td th:text="${resumo.insumo.nome}">Insumo</td>
+                                <td class="text-right num status-danger"
+                                    th:text="${#numbers.formatDecimal(resumo.estoqueAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${resumo.insumo.unidadeMedida.sigla}">0</td>
+                                <td class="text-right num"
+                                    th:text="${#numbers.formatDecimal(resumo.insumo.estoqueMinimo, 1, 'POINT', 3, 'COMMA')} + ' ' + ${resumo.insumo.unidadeMedida.sigla}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="titulo-movimentacoes-recentes">
+                    <div class="panel-header">
+                        <div>
+                            <h2 id="titulo-movimentacoes-recentes" class="panel-title">Movimentações recentes</h2>
+                            <p class="panel-subtitle">Últimos registros de entrada, consumo e descarte.</p>
+                        </div>
+                        <a th:href="@{/movimentacoes}" class="btn btn-link">Histórico completo</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(movimentacoesRecentes)}" class="empty-state">
+                        <h3 class="empty-title">Sem movimentações registradas</h3>
+                        <p class="empty-description">As entradas de lotes, baixas de produção e descartes aparecerão aqui.</p>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(movimentacoesRecentes)}" class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Insumo / Lote</th>
+                                <th>Tipo</th>
+                                <th class="text-right">Quantidade</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="mov : ${movimentacoesRecentes}">
+                                <td class="mono" th:text="${#temporals.format(mov.dataHora, 'dd/MM HH:mm')}">01/01 10:00</td>
+                                <td>
+                                    <div th:text="${mov.lote.insumo.nome}">Insumo</div>
+                                    <div class="meta-inline mono" th:text="${mov.lote.codigoLote}">LOTE-01</div>
+                                </td>
+                                <td th:text="${mov.tipo.descricao}">Entrada</td>
+                                <td class="text-right num"
+                                    th:text="${#numbers.formatDecimal(mov.quantidade, 1, 'POINT', 3, 'COMMA')} + ' ' + ${mov.lote.insumo.unidadeMedida.sigla}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>

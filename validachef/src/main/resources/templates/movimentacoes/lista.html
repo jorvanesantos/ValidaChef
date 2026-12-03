@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Movimentações')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('movimentacoes')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Movimentações', 'Registrar Lote', '/lotes/novo')}"></header>
+
+        <main class="content-wrapper">
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Movimentações de estoque</h1>
+                    <p class="page-subtitle">Saídas por ordem de validade, ajustes manuais por lote e trilha de auditoria.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Registrar movimentação</h2>
+                        <p class="panel-subtitle">Escolha entre saída automática pelo vencimento mais próximo ou lançamento manual em um lote.</p>
+                    </div>
+                    <div class="segmented-control" role="tablist" aria-label="Modo de lançamento">
+                        <button type="button"
+                                role="tab"
+                                class="segmented-btn"
+                                th:classappend="${abaAtiva == null or abaAtiva == 'fefo'} ? 'active' : ''"
+                                th:attr="aria-selected=${abaAtiva == null or abaAtiva == 'fefo'}"
+                                data-tab-target="fefo">Saída por validade</button>
+                        <button type="button"
+                                role="tab"
+                                class="segmented-btn"
+                                th:classappend="${abaAtiva == 'manual'} ? 'active' : ''"
+                                th:attr="aria-selected=${abaAtiva == 'manual'}"
+                                data-tab-target="manual">Movimentação por lote</button>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+                    <div class="tab-panel"
+                         data-tab-panel="fefo"
+                         th:attr="hidden=${abaAtiva == 'manual'} ? 'hidden' : null">
+                        <p class="panel-subtitle" style="margin-bottom: 16px;">
+                            O sistema dá baixa primeiro nos lotes válidos que vencem antes e ignora lotes vencidos.
+                        </p>
+                        <form th:action="@{/movimentacoes/consumo-fefo}" th:object="${consumoFefoForm}" method="post" novalidate>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="fefo-insumo" class="form-label">Insumo</label>
+                                    <select id="fefo-insumo" th:field="*{insumoId}" class="form-control">
+                                        <option value="">Selecione o insumo...</option>
+                                        <option th:each="insumo : ${insumos}"
+                                                th:value="${insumo.id}"
+                                                th:text="${insumo.nome} + ' (' + ${insumo.unidadeMedida.sigla} + ')'">Insumo</option>
+                                    </select>
+                                    <span class="field-error" th:if="${#fields.hasErrors('insumoId')}" th:errors="*{insumoId}">Erro</span>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="fefo-quantidade" class="form-label">Quantidade consumida</label>
+                                    <input id="fefo-quantidade" type="number" step="0.001" min="0.001" th:field="*{quantidade}" class="form-control num">
+                                    <span class="field-error" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}">Erro</span>
+                                </div>
+
+                                <div class="form-field full">
+                                    <label for="fefo-motivo" class="form-label">Motivo / Produção</label>
+                                    <input id="fefo-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Ex.: Produção turno da noite">
+                                    <span class="field-error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar saída por validade</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-panel"
+                         data-tab-panel="manual"
+                         th:attr="hidden=${abaAtiva != 'manual'} ? 'hidden' : null">
+                        <form th:action="@{/movimentacoes/manual}" th:object="${movimentacaoForm}" method="post" novalidate>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="manual-lote" class="form-label">Lote</label>
+                                    <select id="manual-lote" th:field="*{loteId}" class="form-control">
+                                        <option value="">Selecione o lote...</option>
+                                        <option th:each="item : ${lotes}"
+                                                th:value="${item.lote.id}"
+                                                th:text="${item.lote.codigoLote} + ' · ' + ${item.lote.insumo.nome} + ' (' + ${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla} + ')'">Lote</option>
+                                    </select>
+                                    <span class="field-error" th:if="${#fields.hasErrors('loteId')}" th:errors="*{loteId}">Erro</span>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="manual-tipo" class="form-label">Tipo de movimentação</label>
+                                    <select id="manual-tipo" th:field="*{tipo}" class="form-control">
+                                        <option value="">Selecione...</option>
+                                        <option th:each="tipo : ${tiposMovimentacao}"
+                                                th:value="${tipo}"
+                                                th:text="${tipo.descricao}">Tipo</option>
+                                    </select>
+                                    <span class="field-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Erro</span>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="manual-quantidade" class="form-label">Quantidade</label>
+                                    <input id="manual-quantidade" type="number" step="0.001" min="0.001" th:field="*{quantidade}" class="form-control num">
+                                    <span class="field-error" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}">Erro</span>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="manual-motivo" class="form-label">Motivo</label>
+                                    <input id="manual-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Opcional">
+                                    <span class="field-error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Registrar movimentação</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="titulo-historico">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="titulo-historico" class="panel-title">Histórico de movimentações</h2>
+                        <p class="panel-subtitle">Registro cronológico de entradas, consumos, descartes e ajustes.</p>
+                    </div>
+                </div>
+
+                <div class="toolbar" data-table-filter="#tabela-movimentacoes">
+                    <div class="filter-group">
+                        <input type="search"
+                               data-search-input
+                               class="form-control"
+                               placeholder="Filtrar histórico por insumo, lote ou motivo...">
+                    </div>
+                    <div class="segmented-control" role="group" aria-label="Filtrar por tipo de movimentação">
+                        <button type="button" class="segmented-btn active" data-status-filter="TODOS">Todos</button>
+                        <button type="button" class="segmented-btn" data-status-filter="ENTRADA">Entradas</button>
+                        <button type="button" class="segmented-btn" data-status-filter="SAIDA_CONSUMO">Consumo</button>
+                        <button type="button" class="segmented-btn" data-status-filter="DESCARTE_VENCIMENTO">Descarte</button>
+                        <button type="button" class="segmented-btn" data-status-filter="AJUSTE_INVENTARIO">Ajustes</button>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(movimentacoes)}" class="empty-state">
+                    <h3 class="empty-title">Nenhuma movimentação registrada</h3>
+                    <p class="empty-description">Ao registrar um lote ou baixar saldo em produção, a movimentação ficará documentada nesta tabela.</p>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(movimentacoes)}" class="table-scroll">
+                    <table id="tabela-movimentacoes" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Data / Hora</th>
+                            <th>Insumo</th>
+                            <th>Lote</th>
+                            <th>Tipo</th>
+                            <th class="text-right">Quantidade</th>
+                            <th>Motivo</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="mov : ${movimentacoes}"
+                            th:attr="data-status=${mov.tipo.name()},
+                                     data-search-text=${mov.lote.insumo.nome + ' ' + mov.lote.codigoLote + ' ' + (mov.motivo != null ? mov.motivo : '')}">
+                            <td class="mono" th:text="${#temporals.format(mov.dataHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                            <td th:text="${mov.lote.insumo.nome}">Insumo</td>
+                            <td class="mono" th:text="${mov.lote.codigoLote}">LOTE-01</td>
+                            <td>
+                                <span class="status-label"
+                                      th:classappend="${mov.tipo.name() == 'DESCARTE_VENCIMENTO'} ? 'status-danger' : (${mov.tipo.name() == 'ENTRADA'} ? 'status-ok' : 'status-warn')"
+                                      th:text="${mov.tipo.descricao}">Tipo</span>
+                            </td>
+                            <td class="text-right num"
+                                th:text="${#numbers.formatDecimal(mov.quantidade, 1, 'POINT', 3, 'COMMA')} + ' ' + ${mov.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td th:text="${mov.motivo != null ? mov.motivo : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" data-filter-empty hidden>
+                        <h3 class="empty-title">Nenhuma movimentação encontrada</h3>
+                        <p class="empty-description">Ajuste os filtros de tipo ou busca textual.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>

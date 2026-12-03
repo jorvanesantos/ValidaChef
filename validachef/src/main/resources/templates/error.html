@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erro')}"></head>
+<body>
+
+<div th:if="${usuarioAtual != null}" class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Aviso', 'Voltar ao Painel', '/dashboard')}"></header>
+
+        <main class="content-wrapper">
+            <section class="panel">
+                <div class="empty-state">
+                    <h1 class="empty-title" th:text="'Não foi possível carregar esta página (' + (${status} != null ? ${status} : 'Erro') + ')'">Erro ao carregar página</h1>
+                    <p class="empty-description" th:text="${message != null and !message.isEmpty()} ? ${message} : 'Verifique se o endereço existe ou tente novamente.'">Ocorreu um erro inesperado.</p>
+                    <a th:href="@{/dashboard}" class="btn btn-primary">Voltar ao Painel de Validade</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:if="${usuarioAtual == null}">
+    <header class="public-header">
+        <div class="public-header-inner">
+            <a th:href="@{/}" class="public-brand">
+                <span th:replace="~{fragments/layout :: brand-logo('light')}">ValidaChef</span>
+            </a>
+            <nav class="public-nav" aria-label="Navegação inicial">
+                <a th:href="@{/}" class="public-nav-link">Início</a>
+                <a th:href="@{/login}" class="public-nav-link">Entrar</a>
+            </nav>
+            <a th:href="@{/cadastro}" class="btn btn-primary">Cadastrar Restaurante</a>
+        </div>
+    </header>
+
+    <main class="public-error-wrap">
+        <section class="panel">
+            <div class="empty-state">
+                <h1 class="empty-title" th:text="'Não foi possível carregar esta página (' + (${status} != null ? ${status} : 'Erro') + ')'">Erro ao carregar página</h1>
+                <p class="empty-description" th:text="${message != null and !message.isEmpty()} ? ${message} : 'Verifique se o endereço existe ou acesse sua conta.'">Ocorreu um erro inesperado.</p>
+                <a th:href="@{/}" class="btn btn-primary">Voltar à Página Inicial</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:if="${usuarioAtual != null}" th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cadastrar Restaurante')}"></head>
+<body>
+
+<div class="auth-shell">
+    <aside class="auth-showcase">
+        <div class="auth-showcase-top">
+            <a th:href="@{/}" class="auth-showcase-brand">
+                <span th:replace="~{fragments/layout :: brand-logo('dark')}">ValidaChef</span>
+            </a>
+            <a th:href="@{/}" class="auth-back-link">Voltar ao início</a>
+        </div>
+        <div class="auth-showcase-content">
+            <h1>Cadastre seu restaurante e organize o estoque por validade.</h1>
+            <p>
+                Cada estabelecimento conta com seu próprio painel isolado para gerenciar insumos,
+                fornecedores, locais de armazenamento e validade dos lotes.
+            </p>
+            <ul class="auth-checklist">
+                <li>Cadastro de insumos com categoria e estoque mínimo</li>
+                <li>Registro de lotes com fornecedor e local de guarda</li>
+                <li>Histórico completo de entradas, consumos e descartes</li>
+            </ul>
+        </div>
+        <div class="auth-showcase-footer">
+            ValidaChef · Segurança alimentar e controle operacional
+        </div>
+    </aside>
+
+    <main class="auth-form-area">
+        <section class="auth-card auth-card-wide">
+            <div class="auth-card-header">
+                <h2>Cadastrar restaurante</h2>
+                <p>Preencha os dados do estabelecimento e do responsável pelo acesso.</p>
+            </div>
+
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <form th:action="@{/cadastro}" th:object="${cadastroForm}" method="post" novalidate>
+                <div class="form-grid">
+                    <div class="form-section-title">Dados do estabelecimento</div>
+
+                    <div class="form-field full">
+                        <label for="nomeRestaurante" class="form-label">Nome do restaurante</label>
+                        <input id="nomeRestaurante" type="text" th:field="*{nomeRestaurante}" class="form-control" placeholder="Ex.: Bistrô Central">
+                        <span class="field-error" th:if="${#fields.hasErrors('nomeRestaurante')}" th:errors="*{nomeRestaurante}">Erro</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="tipoEstabelecimento" class="form-label">Tipo de operação</label>
+                        <select id="tipoEstabelecimento" th:field="*{tipoEstabelecimento}" class="form-control">
+                            <option value="">Selecione...</option>
+                            <option th:each="tipo : ${tiposEstabelecimento}"
+                                    th:value="${tipo}"
+                                    th:text="${tipo.descricao}">Tipo</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('tipoEstabelecimento')}" th:errors="*{tipoEstabelecimento}">Erro</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="cidadeUf" class="form-label">Cidade / UF (opcional)</label>
+                        <input id="cidadeUf" type="text" th:field="*{cidadeUf}" class="form-control" placeholder="Ex.: São Paulo / SP">
+                        <span class="field-error" th:if="${#fields.hasErrors('cidadeUf')}" th:errors="*{cidadeUf}">Erro</span>
+                    </div>
+
+                    <div class="form-section-title">Acesso do responsável</div>
+
+                    <div class="form-field full">
+                        <label for="nomeResponsavel" class="form-label">Nome do responsável</label>
+                        <input id="nomeResponsavel" type="text" th:field="*{nomeResponsavel}" class="form-control" placeholder="Nome completo">
+                        <span class="field-error" th:if="${#fields.hasErrors('nomeResponsavel')}" th:errors="*{nomeResponsavel}">Erro</span>
+                    </div>
+
+                    <div class="form-field full">
+                        <label for="email" class="form-label">E-mail de acesso</label>
+                        <input id="email" type="email" th:field="*{email}" class="form-control" placeholder="contato@restaurante.com">
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="senha" class="form-label">Senha</label>
+                        <div class="password-field">
+                            <input id="senha" type="password" th:field="*{senha}" class="form-control" placeholder="Mínimo 6 caracteres">
+                            <button type="button" class="password-toggle" data-toggle-password="senha" aria-pressed="false">Mostrar</button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}">Erro</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="confirmarSenha" class="form-label">Confirmar senha</label>
+                        <div class="password-field">
+                            <input id="confirmarSenha" type="password" th:field="*{confirmarSenha}" class="form-control" placeholder="Repita a senha">
+                            <button type="button" class="password-toggle" data-toggle-password="confirmarSenha" aria-pressed="false">Mostrar</button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('confirmarSenha')}" th:errors="*{confirmarSenha}">Erro</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Concluir cadastro</button>
+            </form>
+
+            <div class="auth-links">
+                <a th:href="@{/}" class="btn-link auth-link-flush">Página inicial</a>
+                <span>Já possui conta? <a th:href="@{/login}" class="auth-link-strong">Fazer login</a></span>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

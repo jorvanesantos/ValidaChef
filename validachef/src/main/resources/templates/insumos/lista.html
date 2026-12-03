@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Insumos')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('insumos')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Insumos', 'Novo Insumo', '/insumos/novo')}"></header>
+
+        <main class="content-wrapper">
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Catálogo de insumos</h1>
+                    <p class="page-subtitle">Matérias-primas ativas, níveis mínimos e saldo consolidado por lotes.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <form class="toolbar" th:action="@{/insumos}" method="get" data-table-filter="#tabela-insumos">
+                    <div class="filter-group">
+                        <input type="search"
+                               name="busca"
+                               th:value="${busca}"
+                               data-search-input
+                               class="form-control"
+                               placeholder="Buscar insumo por nome...">
+                        <select name="categoria" class="form-control" aria-label="Filtrar por categoria">
+                            <option value="">Todas as categorias</option>
+                            <option th:each="cat : ${categorias}"
+                                    th:value="${cat}"
+                                    th:text="${cat.descricao}"
+                                    th:selected="${categoriaSelecionada != null and categoriaSelecionada == cat}">Categoria</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary">Filtrar</button>
+                    </div>
+                    <a th:href="@{/insumos}" class="btn btn-link">Limpar filtros</a>
+                </form>
+
+                <div th:if="${#lists.isEmpty(insumos)}" class="empty-state">
+                    <h3 class="empty-title">Nenhum insumo encontrado</h3>
+                    <p class="empty-description">Cadastre os insumos utilizados na cozinha para iniciar o controle de lotes e validade.</p>
+                    <a th:href="@{/insumos/novo}" class="btn btn-primary">Cadastrar primeiro insumo</a>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(insumos)}" class="table-scroll">
+                    <table id="tabela-insumos" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th class="text-right">Estoque atual</th>
+                            <th class="text-right">Estoque mínimo</th>
+                            <th>Situação</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="resumo : ${insumos}"
+                            th:attr="data-search-text=${resumo.insumo.nome + ' ' + resumo.insumo.categoria.descricao}">
+                            <td>
+                                <div th:text="${resumo.insumo.nome}">Nome do insumo</div>
+                                <div class="meta-inline"
+                                     th:if="${resumo.insumo.observacoes != null}"
+                                     th:text="${resumo.insumo.observacoes}">Obs</div>
+                            </td>
+                            <td th:text="${resumo.insumo.categoria.descricao}">Categoria</td>
+                            <td class="text-right num"
+                                th:text="${#numbers.formatDecimal(resumo.estoqueAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${resumo.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td class="text-right num"
+                                th:text="${#numbers.formatDecimal(resumo.insumo.estoqueMinimo, 1, 'POINT', 3, 'COMMA')} + ' ' + ${resumo.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td>
+                                <span th:if="${resumo.abaixoDoMinimo}" class="status-label status-danger">Abaixo do mínimo</span>
+                                <span th:if="${!resumo.abaixoDoMinimo}" class="status-label status-ok">Adequado</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="row-actions">
+                                    <a th:href="@{/insumos/{id}/editar(id=${resumo.insumo.id})}" class="btn btn-link">Editar</a>
+                                    <form th:action="@{/insumos/{id}/inativar(id=${resumo.insumo.id})}"
+                                          method="post"
+                                          data-confirm-title="Inativar insumo"
+                                          data-confirm-message="Deseja realmente inativar este insumo? Isso só é permitido quando não há saldo em lotes ativos.">
+                                        <button type="submit" class="btn btn-danger-ghost">Inativar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="empty-state" data-filter-empty hidden>
+                        <h3 class="empty-title">Nenhum resultado para a busca</h3>
+                        <p class="empty-description">Tente ajustar o termo digitado ou limpar os filtros.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>
