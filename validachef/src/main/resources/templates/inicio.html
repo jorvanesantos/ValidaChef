@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ValidaChef · Controle de validade e estoque para cozinhas</title>
+    <meta name="description" content="Gerencie seus insumos, acompanhe a validade dos alimentos e tenha mais controle sobre o estoque da sua cozinha profissional.">
+    <link rel="icon" type="image/svg+xml" th:href="@{/imagens/logo-validachef.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <div class="container cabecalho-conteudo">
+        <a th:href="@{/}" class="cabecalho-marca" aria-label="Página inicial ValidaChef">
+            <svg class="marca-icone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="44" height="44" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="32" height="32" rx="8" fill="#1F6F5C"/>
+                <path d="M12 21V17.2C10.3 16.7 9.2 15.1 9.4 13.3C9.6 11.5 11.2 10.2 13 10.4C13.9 8.7 15.8 7.7 18 7.7C20.2 7.7 22.1 8.7 23 10.4C24.8 10.2 26.4 11.5 26.6 13.3C26.8 15.1 25.7 16.7 24 17.2V21H12Z" fill="#FFFFFF"/>
+                <path d="M12 24.2H24" stroke="#E8833A" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M14.2 15.1L16.9 17.7L22 12.4" stroke="#1F6F5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="marca-texto">ValidaChef</span>
+        </a>
+
+        <nav class="cabecalho-navegacao" id="menu-principal" data-nav-menu aria-label="Navegação principal">
+            <a href="#beneficios" class="nav-item" data-scroll-link>Benefícios</a>
+            <a href="#como-funciona" class="nav-item" data-scroll-link>Como funciona</a>
+            <a href="#sobre" class="nav-item" data-scroll-link>Sobre</a>
+        </nav>
+
+        <div class="cabecalho-acoes">
+            <a th:href="@{/login}" class="btn btn-acesso">Acessar o sistema</a>
+            <button type="button"
+                    class="btn-menu-mobile"
+                    data-menu-toggle
+                    aria-controls="menu-principal"
+                    aria-expanded="false"
+                    aria-label="Abrir navegação">
+                Menu
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero" aria-labelledby="hero-titulo">
+        <div class="container hero-grade">
+            <div class="hero-conteudo">
+                <p class="hero-etiqueta">Gestão de insumos, lotes e validade para cozinhas profissionais</p>
+                <h1 id="hero-titulo" class="hero-titulo">Menos desperdício. Mais controle.</h1>
+                <p class="hero-descricao">
+                    Gerencie seus insumos, acompanhe a validade dos alimentos e tenha mais controle sobre o estoque da sua cozinha profissional.
+                </p>
+                <div class="hero-botoes">
+                    <a href="#beneficios" class="btn btn-principal" data-scroll-link>Conhecer o sistema</a>
+                    <a href="#como-funciona" class="btn-secundario-link" data-scroll-link>Ver como funciona</a>
+                </div>
+                <div class="hero-destaques">
+                    <span>Controle diário de validade</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Organização por lotes</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Foco em restaurantes e dark kitchens</span>
+                </div>
+            </div>
+
+            <div class="hero-imagem-quadro">
+                <img th:src="@{/imagens/hero_kitchen.jpg}"
+                     alt="Cozinha profissional organizada com insumos frescos e recipientes identificados"
+                     referrerpolicy="no-referrer">
+            </div>
+        </div>
+    </section>
+
+    <section id="beneficios" class="secao secao-beneficios" aria-labelledby="titulo-beneficios">
+        <div class="container">
+            <div class="secao-cabecalho">
+                <span class="secao-indice">Por que usar o ValidaChef</span>
+                <h2 id="titulo-beneficios" class="secao-titulo">Três pilares para uma cozinha organizada</h2>
+                <p class="secao-subtitulo">
+                    Uma rotina clara para saber o que entrou, quando vence e o que precisa ser utilizado primeiro.
+                </p>
+            </div>
+
+            <div class="beneficios-grade">
+                <article class="beneficio-card beneficio-destaque">
+                    <span class="beneficio-numero">01</span>
+                    <h3>Controle de validade</h3>
+                    <p>
+                        Acompanhe com clareza os prazos de validade dos alimentos armazenados e antecipe o uso de itens próximos do vencimento antes que virem perda.
+                    </p>
+                </article>
+
+                <article class="beneficio-card">
+                    <span class="beneficio-numero">02</span>
+                    <h3>Gestão de lotes</h3>
+                    <p>
+                        Registre cada recebimento com código, quantidade, fornecedor e local de armazenamento para manter a rastreabilidade completa da despensa e da câmara fria.
+                    </p>
+                </article>
+
+                <article class="beneficio-card">
+                    <span class="beneficio-numero">03</span>
+                    <h3>Redução do desperdício de insumos</h3>
+                    <p>
+                        Priorize na produção os lotes que vencem primeiro, evite compras desnecessárias e transforme o controle de estoque em economia real para o restaurante.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="como-funciona" class="secao secao-explicativa" aria-labelledby="titulo-explicacao">
+        <div class="container explicacao-grade">
+            <div class="explicacao-texto" id="sobre">
+                <span class="secao-indice">Como o ValidaChef ajuda na prática</span>
+                <h2 id="titulo-explicacao" class="secao-titulo">Organização pensada para restaurantes e dark kitchens</h2>
+                <p>
+                    Em cozinhas com alto giro de preparos, controlar ingredientes apenas em planilhas ou anotações soltas facilita esquecimentos, compras repetidas e descartes evitáveis.
+                </p>
+                <p>
+                    O ValidaChef centraliza o cadastro dos insumos e o acompanhamento dos lotes em um só painel, ajudando chefs, estoquistas e gestores a manter o padrão de qualidade e segurança alimentar em cada turno.
+                </p>
+                <a href="#beneficios" class="btn-secundario-link" data-scroll-link>Voltar aos benefícios</a>
+            </div>
+
+            <ol class="etapas-lista">
+                <li class="etapa-item">
+                    <span class="etapa-passo">Passo 1</span>
+                    <div>
+                        <h3>Padronize os insumos</h3>
+                        <p>Defina unidades de medida, categorias e níveis mínimos para cada ingrediente da operação.</p>
+                    </div>
+                </li>
+                <li class="etapa-item">
+                    <span class="etapa-passo">Passo 2</span>
+                    <div>
+                        <h3>Registre a entrada dos lotes</h3>
+                        <p>Informe data de validade, quantidade recebida e onde o lote foi guardado na cozinha.</p>
+                    </div>
+                </li>
+                <li class="etapa-item">
+                    <span class="etapa-passo">Passo 3</span>
+                    <div>
+                        <h3>Acompanhe e utilize na ordem certa</h3>
+                        <p>Visualize prioridades do dia e dê saída sempre nos ingredientes que vencem primeiro.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+</main>
+
+<footer class="rodape">
+    <div class="container rodape-conteudo">
+        <div class="rodape-info">
+            <span class="rodape-marca">ValidaChef</span>
+            <p class="rodape-descricao">Sistema de gestão de insumos, lotes e controle de validade para restaurantes e dark kitchens.</p>
+        </div>
+        <div class="rodape-links">
+            <a href="#beneficios" data-scroll-link>Benefícios</a>
+            <a href="#como-funciona" data-scroll-link>Como funciona</a>
+            <a th:href="@{/login}">Acessar o sistema</a>
+        </div>
+    </div>
+</footer>
+
+<script th:src="@{/js/inicio.js}"></script>
+</body>
+</html>

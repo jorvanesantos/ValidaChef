@@ -190,23 +190,26 @@ function nomeTipoMovimentacao(t: TipoMovimentacao): string {
 function ValidaChefLogo({
   variant = 'light',
   size = 'header',
+  palette = 'default',
 }: {
   variant?: 'light' | 'dark';
   size?: 'header' | 'showcase' | 'sidebar';
+  palette?: 'default' | 'etapa4';
 }) {
   const isDark = variant === 'dark';
+  const isEtapa4 = palette === 'etapa4';
   const iconClass =
     size === 'sidebar'
       ? 'w-[38px] h-[38px] shrink-0 block'
       : size === 'showcase'
       ? 'w-[46px] h-[46px] shrink-0 block'
-      : 'w-[34px] h-[34px] sm:w-[46px] sm:h-[46px] shrink-0 block';
+      : 'w-[34px] h-[34px] sm:w-[44px] sm:h-[44px] shrink-0 block';
   const textClass =
     size === 'sidebar'
       ? 'text-[1.48rem] leading-none tracking-tight font-bold'
       : size === 'showcase'
       ? 'text-[1.75rem] leading-none tracking-tight font-bold'
-      : 'text-[1.25rem] sm:text-[1.75rem] leading-none tracking-tight font-bold';
+      : 'text-[1.25rem] sm:text-[1.65rem] leading-none tracking-tight font-bold';
 
   return (
     <span className="inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0">
@@ -223,18 +226,23 @@ function ValidaChefLogo({
           width="32"
           height="32"
           rx="8"
-          fill={isDark ? '#059669' : '#047857'}
+          fill={isEtapa4 ? '#1F6F5C' : isDark ? '#059669' : '#047857'}
           stroke={isDark ? '#6ee7b7' : undefined}
           strokeOpacity={isDark ? 0.55 : undefined}
         />
         <path
           d="M12 21V17.2C10.3 16.7 9.2 15.1 9.4 13.3C9.6 11.5 11.2 10.2 13 10.4C13.9 8.7 15.8 7.7 18 7.7C20.2 7.7 22.1 8.7 23 10.4C24.8 10.2 26.4 11.5 26.6 13.3C26.8 15.1 25.7 16.7 24 17.2V21H12Z"
-          fill={isDark ? '#ffffff' : '#ecfdf5'}
+          fill={isEtapa4 || isDark ? '#ffffff' : '#ecfdf5'}
         />
-        <path d="M12 24.2H24" stroke="#a7f3d0" strokeWidth="2" strokeLinecap="round" />
+        <path
+          d="M12 24.2H24"
+          stroke={isEtapa4 ? '#E8833A' : '#a7f3d0'}
+          strokeWidth={isEtapa4 ? 2.2 : 2}
+          strokeLinecap="round"
+        />
         <path
           d="M14.2 15.1L16.9 17.7L22 12.4"
-          stroke={isDark ? '#064e3b' : '#047857'}
+          stroke={isEtapa4 ? '#1F6F5C' : isDark ? '#064e3b' : '#047857'}
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -845,34 +853,57 @@ export default function App() {
   }
 
   // ==========================================================
-  // 1. PÁGINA INICIAL (PÚBLICA)
+  // 1. PÁGINA INICIAL (PÚBLICA — ETAPA 4)
   // ==========================================================
   if (pagina === 'home') {
+    const rolarParaSecao = (id: string) => {
+      setMenuAberto(false);
+      const alvo = document.getElementById(id);
+      if (!alvo) return;
+      const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'start' });
+    };
+
     return (
-      <div className="min-h-screen flex flex-col bg-[#f4f7f5] text-[#0b1f1a]">
-        <header className="bg-white border-b border-[#dce5df]">
-          <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-4 flex items-center justify-between gap-8">
+      <div className="font-poppins min-h-screen flex flex-col bg-[#F4F6F5] text-[#26332F]">
+        <header className="bg-white border-b border-[#D9E2DE] relative">
+          <div className="max-w-[1180px] mx-auto px-4 md:px-6 min-h-[78px] flex items-center justify-between gap-4 md:gap-8">
             <button
               type="button"
               onClick={() => navegar('home')}
-              className="text-[#064e3b] whitespace-nowrap shrink-0 inline-flex items-center"
+              className="text-[#1F6F5C] whitespace-nowrap shrink-0 inline-flex items-center"
             >
-              <ValidaChefLogo variant="light" size="header" />
+              <ValidaChefLogo variant="light" size="header" palette="etapa4" />
             </button>
 
-            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#3b5249]">
-              <a href="#recursos" className="hover:text-[#064e3b] hover:underline whitespace-nowrap shrink-0">
-                Recursos
-              </a>
-              <a href="#como-funciona" className="hover:text-[#064e3b] hover:underline whitespace-nowrap shrink-0">
-                Como funciona
-              </a>
+            <nav
+              aria-label="Navegação principal"
+              className={`${
+                menuAberto
+                  ? 'flex absolute top-full left-0 right-0 bg-white border-b border-[#D9E2DE] p-4 flex-col items-start gap-3.5 z-20 md:static md:flex-row md:items-center md:border-none md:p-0 md:gap-7'
+                  : 'hidden md:flex items-center gap-7'
+              } text-[15px] font-medium text-[#4D5E58]`}
+            >
               <button
                 type="button"
-                onClick={() => navegar('login')}
-                className="hover:text-[#064e3b] hover:underline whitespace-nowrap shrink-0"
+                onClick={() => rolarParaSecao('beneficios')}
+                className="hover:text-[#1F6F5C] hover:underline whitespace-nowrap shrink-0"
               >
-                Entrar
+                Benefícios
+              </button>
+              <button
+                type="button"
+                onClick={() => rolarParaSecao('como-funciona')}
+                className="hover:text-[#1F6F5C] hover:underline whitespace-nowrap shrink-0"
+              >
+                Como funciona
+              </button>
+              <button
+                type="button"
+                onClick={() => rolarParaSecao('sobre')}
+                className="hover:text-[#1F6F5C] hover:underline whitespace-nowrap shrink-0"
+              >
+                Sobre
               </button>
             </nav>
 
@@ -880,16 +911,17 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navegar('login')}
-                className="md:hidden px-3 py-2 text-sm font-semibold text-[#064e3b] hover:underline whitespace-nowrap"
+                className="px-3.5 md:px-5 py-2.5 text-xs md:text-sm font-semibold text-white bg-[#1F6F5C] hover:bg-[#165244] rounded-md whitespace-nowrap shrink-0 transition-colors"
               >
-                Entrar
+                Acessar o sistema
               </button>
               <button
                 type="button"
-                onClick={() => navegar('cadastro')}
-                className="px-4 py-2 text-sm font-semibold text-white bg-[#047857] hover:bg-[#065f46] rounded-md whitespace-nowrap shrink-0 transition-colors"
+                onClick={() => setMenuAberto((prev) => !prev)}
+                aria-expanded={menuAberto}
+                className="md:hidden px-3 py-2 text-sm font-semibold text-[#26332F] bg-white border border-[#D9E2DE] rounded-md"
               >
-                Cadastrar Restaurante
+                Menu
               </button>
             </div>
           </div>
@@ -897,204 +929,178 @@ export default function App() {
 
         <main className="flex-1">
           <section
-            className="border-b border-[#dce5df]"
-            style={{
-              background:
-                'radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.08), transparent 45%), linear-gradient(180deg, #ffffff 0%, #f4f7f5 100%)',
-            }}
+            className="border-b border-[#D9E2DE] py-10 md:py-16"
+            style={{ background: 'linear-gradient(180deg, #FFFFFF 0%, #F4F6F5 100%)' }}
           >
-            <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+            <div className="max-w-[1180px] mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
               <div className="lg:col-span-6 flex flex-col justify-center gap-5">
-                <span className="text-sm font-semibold text-[#047857]">
-                  Controle de insumos e validade para cozinhas profissionais
-                </span>
-                <h1 className="text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.12] text-[#0b1f1a]">
-                  Organize lotes, prazos de validade e estoque mínimo em um só lugar.
+                <p className="text-sm font-semibold text-[#C96A24]">
+                  Gestão de insumos, lotes e validade para cozinhas profissionais
+                </p>
+                <h1 className="text-4xl lg:text-[50px] font-bold tracking-tight leading-[1.15] text-[#26332F]">
+                  Menos desperdício. Mais controle.
                 </h1>
-                <p className="text-base text-[#3b5249] leading-relaxed max-w-[54ch]">
-                  O ValidaChef ajuda restaurantes e dark kitchens a reduzir desperdícios usando primeiro os insumos
-                  que vencem antes, com alertas claros de validade e histórico completo de estoque.
+                <p className="text-base md:text-[17px] text-[#4D5E58] leading-relaxed max-w-[54ch]">
+                  Gerencie seus insumos, acompanhe a validade dos alimentos e tenha mais controle sobre o estoque da sua cozinha profissional.
                 </p>
                 <div className="flex items-center gap-5 flex-wrap pt-1">
                   <button
                     type="button"
-                    onClick={() => navegar('cadastro')}
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#047857] hover:bg-[#065f46] rounded-md whitespace-nowrap transition-colors"
+                    onClick={() => rolarParaSecao('beneficios')}
+                    className="px-5 py-3 text-[15px] font-semibold text-white bg-[#1F6F5C] hover:bg-[#165244] rounded-md whitespace-nowrap transition-colors"
                   >
-                    Cadastrar Restaurante
+                    Conhecer o sistema
                   </button>
                   <button
                     type="button"
-                    onClick={() => navegar('login')}
-                    className="text-sm font-semibold text-[#047857] hover:text-[#065f46] hover:underline whitespace-nowrap"
+                    onClick={() => rolarParaSecao('como-funciona')}
+                    className="text-[15px] font-semibold text-[#1F6F5C] hover:text-[#165244] hover:underline whitespace-nowrap"
                   >
-                    Já tenho conta — Entrar
+                    Ver como funciona
                   </button>
                 </div>
-                <div className="pt-4 mt-1 border-t border-[#dce5df] flex items-center gap-3 flex-wrap text-xs sm:text-sm text-[#5c7369]">
-                  <span>Prioridade automática por validade</span>
+                <div className="pt-4 mt-1 border-t border-[#D9E2DE] flex items-center gap-3 flex-wrap text-xs sm:text-sm text-[#687A73]">
+                  <span>Controle diário de validade</span>
                   <span aria-hidden="true">·</span>
-                  <span>Alertas de vencimento e estoque mínimo</span>
+                  <span>Organização por lotes</span>
                   <span aria-hidden="true">·</span>
-                  <span>Dados isolados por cozinha</span>
+                  <span>Foco em restaurantes e dark kitchens</span>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 rounded-lg overflow-hidden border border-[#dce5df] bg-[#04382b] min-h-[340px]">
+              <div className="lg:col-span-6 rounded-[10px] overflow-hidden border border-[#D9E2DE] bg-[#1F6F5C] min-h-[260px] md:min-h-[360px] shadow-[0_10px_28px_rgba(31,111,92,0.08)]">
                 {!heroImagemErro ? (
                   <img
                     src={heroKitchenImg}
-                    alt="Cozinha profissional organizada com potes etiquetados e insumos frescos"
+                    alt="Cozinha profissional organizada com insumos frescos e recipientes identificados"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImagemErro(true)}
                     className="w-full h-full object-cover block"
                   />
                 ) : (
-                  <div className="w-full h-full min-h-[340px] bg-gradient-to-br from-[#064e3b] to-[#04382b] p-8 flex flex-col justify-end text-white">
-                    <span className="text-sm font-semibold text-[#a7f3d0]">ValidaChef</span>
-                    <p className="mt-1 text-lg font-bold">Controle de validade e lotes para sua cozinha</p>
+                  <div className="w-full h-full min-h-[340px] bg-[#1F6F5C] p-8 flex flex-col justify-end text-white">
+                    <span className="text-sm font-semibold text-[#E8833A]">ValidaChef</span>
+                    <p className="mt-1 text-lg font-bold">Menos desperdício. Mais controle.</p>
                   </div>
                 )}
               </div>
             </div>
           </section>
 
-          <section id="recursos" className="max-w-[1200px] mx-auto px-4 lg:px-8 py-14">
-            <div className="max-w-xl mb-8">
-              <h2 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#0b1f1a]">
-                Estrutura pensada para a rotina da cozinha
+          <section id="beneficios" className="max-w-[1180px] mx-auto px-4 md:px-6 py-12 md:py-16">
+            <div className="max-w-2xl mb-9">
+              <span className="inline-block text-sm font-semibold text-[#C96A24] mb-2">
+                Por que usar o ValidaChef
+              </span>
+              <h2 className="text-2xl lg:text-[34px] font-bold tracking-tight leading-tight text-[#26332F]">
+                Três pilares para uma cozinha organizada
               </h2>
-              <p className="mt-2 text-sm text-[#3b5249]">
-                Cada funcionalidade responde diretamente às exigências de rastreabilidade, reposição e segurança alimentar.
+              <p className="mt-2.5 text-base text-[#4D5E58]">
+                Uma rotina clara para saber o que entrou, quando vence e o que precisa ser utilizado primeiro.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <article className="md:col-span-2 bg-gradient-to-br from-[#064e3b] to-[#04382b] text-white border border-[#064e3b] rounded-lg p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-6 flex flex-col gap-2.5">
-                  <span className="font-mono-tabular text-sm font-semibold text-[#a7f3d0]">01.</span>
-                  <h3 className="text-lg font-bold text-white">Quem vence primeiro sai primeiro</h3>
-                  <p className="text-sm text-[#d1fae5] leading-relaxed">
-                    Ao registrar uma saída para produção, o sistema consome automaticamente os lotes válidos
-                    com vencimento mais próximo primeiro e bloqueia o uso de itens vencidos.
-                  </p>
-                </div>
-                <ul
-                  aria-label="Exemplo de priorização por validade"
-                  className="lg:col-span-6 border border-white/15 rounded-md bg-[#04382b]/60 divide-y divide-white/10 text-xs"
-                >
-                  <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <span className="font-mono-tabular font-semibold text-[#a7f3d0]">LT-2026-014</span>
-                    <span className="text-[#ecfdf5]">Prioridade 1 · Vence em 2 dias</span>
-                    <span className="font-mono-tabular text-white">4,500 kg</span>
-                  </li>
-                  <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <span className="font-mono-tabular font-semibold text-[#a7f3d0]">LT-2026-019</span>
-                    <span className="text-[#ecfdf5]">Prioridade 2 · Vence em 8 dias</span>
-                    <span className="font-mono-tabular text-white">10,000 kg</span>
-                  </li>
-                  <li className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <span className="font-mono-tabular font-semibold text-[#a7f3d0]">LT-2026-022</span>
-                    <span className="text-[#ecfdf5]">Prioridade 3 · Vence em 16 dias</span>
-                    <span className="font-mono-tabular text-white">12,000 kg</span>
-                  </li>
-                </ul>
-              </article>
-
-              <article className="bg-white border border-[#dce5df] rounded-lg p-7 flex flex-col gap-2.5">
-                <span className="font-mono-tabular text-sm font-semibold text-[#047857]">02.</span>
-                <h3 className="text-lg font-bold text-[#0b1f1a]">Alertas objetivos de validade</h3>
-                <p className="text-sm text-[#3b5249] leading-relaxed">
-                  Identifique rapidamente lotes vencidos, que vencem hoje ou dentro da janela de atenção
-                  antes que virem perda no estoque.
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <article className="bg-[#1F6F5C] border border-[#1F6F5C] text-white rounded-[10px] p-7 flex flex-col gap-3">
+                <span className="text-sm font-bold text-[#E8833A]">01</span>
+                <h3 className="text-lg font-semibold text-white">Controle de validade</h3>
+                <p className="text-[15px] text-[#E3EFEA] leading-relaxed">
+                  Acompanhe com clareza os prazos de validade dos alimentos armazenados e antecipe o uso de itens próximos do vencimento antes que virem perda.
                 </p>
               </article>
 
-              <article className="bg-white border border-[#dce5df] rounded-lg p-7 flex flex-col gap-2.5">
-                <span className="font-mono-tabular text-sm font-semibold text-[#047857]">03.</span>
-                <h3 className="text-lg font-bold text-[#0b1f1a]">Níveis mínimos e reposição</h3>
-                <p className="text-sm text-[#3b5249] leading-relaxed">
-                  Compare o saldo somado dos lotes ativos com o estoque mínimo definido para cada insumo e
-                  antecipe pedidos de compra.
+              <article className="bg-white border border-[#D9E2DE] rounded-[10px] p-7 flex flex-col gap-3">
+                <span className="text-sm font-bold text-[#E8833A]">02</span>
+                <h3 className="text-lg font-semibold text-[#26332F]">Gestão de lotes</h3>
+                <p className="text-[15px] text-[#4D5E58] leading-relaxed">
+                  Registre cada recebimento com código, quantidade, fornecedor e local de armazenamento para manter a rastreabilidade completa da despensa e da câmara fria.
                 </p>
               </article>
 
-              <article className="md:col-span-2 bg-white border border-[#dce5df] rounded-lg p-7 flex flex-col gap-2.5">
-                <span className="font-mono-tabular text-sm font-semibold text-[#047857]">04.</span>
-                <h3 className="text-lg font-bold text-[#0b1f1a]">Ambiente isolado por restaurante</h3>
-                <p className="text-sm text-[#3b5249] leading-relaxed max-w-2xl">
-                  Cada restaurante ou dark kitchen gerencia seu próprio catálogo de insumos, lotes, locais de
-                  armazenamento e trilha completa de auditoria de movimentações.
+              <article className="bg-white border border-[#D9E2DE] rounded-[10px] p-7 flex flex-col gap-3">
+                <span className="text-sm font-bold text-[#E8833A]">03</span>
+                <h3 className="text-lg font-semibold text-[#26332F]">Redução do desperdício de insumos</h3>
+                <p className="text-[15px] text-[#4D5E58] leading-relaxed">
+                  Priorize na produção os lotes que vencem primeiro, evite compras desnecessárias e transforme o controle de estoque em economia real para o restaurante.
                 </p>
               </article>
             </div>
           </section>
 
-          <section id="como-funciona" className="bg-white border-y border-[#dce5df]">
-            <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="flex flex-col gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-[#047857]">Etapa 01</span>
-                <h3 className="text-base font-bold text-[#0b1f1a]">Cadastre seu restaurante</h3>
-                <p className="text-sm text-[#3b5249]">
-                  Crie o acesso da cozinha definindo o nome do estabelecimento, tipo de operação e responsável.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-[#047857]">Etapa 02</span>
-                <h3 className="text-base font-bold text-[#0b1f1a]">Registre insumos e lotes</h3>
-                <p className="text-sm text-[#3b5249]">
-                  Defina unidades de medida, estoque mínimo, fornecedor, local e data de validade de cada lote recebido.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-[#047857]">Etapa 03</span>
-                <h3 className="text-base font-bold text-[#0b1f1a]">Monitore e dê baixa</h3>
-                <p className="text-sm text-[#3b5249]">
-                  Acompanhe alertas diários no painel, dê baixa rápida para produção e documente descartes.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="max-w-[1200px] mx-auto px-4 lg:px-8 py-14">
-            <div className="bg-gradient-to-br from-[#064e3b] to-[#04382b] text-white rounded-lg p-8 lg:p-10 flex items-center justify-between gap-6 flex-wrap">
-              <div>
-                <h2 className="text-2xl font-bold text-white">
-                  Comece a controlar os lotes da sua cozinha hoje
+          <section id="como-funciona" className="bg-white border-y border-[#D9E2DE] py-12 md:py-16">
+            <div className="max-w-[1180px] mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div id="sobre" className="lg:col-span-6 flex flex-col gap-3.5">
+                <span className="inline-block text-sm font-semibold text-[#C96A24]">
+                  Como o ValidaChef ajuda na prática
+                </span>
+                <h2 className="text-2xl lg:text-[34px] font-bold tracking-tight leading-tight text-[#26332F]">
+                  Organização pensada para restaurantes e dark kitchens
                 </h2>
-                <p className="mt-1.5 text-sm text-[#d1fae5] max-w-xl">
-                  Acesse com sua conta existente ou crie o cadastro do seu restaurante.
+                <p className="text-[15.5px] text-[#4D5E58] leading-relaxed">
+                  Em cozinhas com alto giro de preparos, controlar ingredientes apenas em planilhas ou anotações soltas facilita esquecimentos, compras repetidas e descartes evitáveis.
                 </p>
-              </div>
-              <div className="flex items-center gap-3 flex-wrap">
+                <p className="text-[15.5px] text-[#4D5E58] leading-relaxed">
+                  O ValidaChef centraliza o cadastro dos insumos e o acompanhamento dos lotes em um só painel, ajudando chefs, estoquistas e gestores a manter o padrão de qualidade e segurança alimentar em cada turno.
+                </p>
                 <button
                   type="button"
-                  onClick={() => navegar('cadastro')}
-                  className="px-4 py-2.5 text-sm font-semibold text-[#04382b] bg-white hover:bg-[#ecfdf5] rounded-md whitespace-nowrap"
+                  onClick={() => rolarParaSecao('beneficios')}
+                  className="self-start text-[15px] font-semibold text-[#1F6F5C] hover:text-[#165244] hover:underline"
                 >
-                  Cadastrar Restaurante
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navegar('login')}
-                  className="px-4 py-2.5 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 rounded-md whitespace-nowrap"
-                >
-                  Fazer Login
+                  Voltar aos benefícios
                 </button>
               </div>
+
+              <ol className="lg:col-span-6 flex flex-col gap-4">
+                <li className="bg-[#F4F6F5] border border-[#D9E2DE] rounded-[10px] p-5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+                  <span className="text-xs font-bold text-[#1F6F5C] whitespace-nowrap pt-0.5">Passo 1</span>
+                  <div>
+                    <h3 className="text-base font-semibold text-[#26332F]">Padronize os insumos</h3>
+                    <p className="text-sm text-[#4D5E58] mt-1">
+                      Defina unidades de medida, categorias e níveis mínimos para cada ingrediente da operação.
+                    </p>
+                  </div>
+                </li>
+                <li className="bg-[#F4F6F5] border border-[#D9E2DE] rounded-[10px] p-5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+                  <span className="text-xs font-bold text-[#1F6F5C] whitespace-nowrap pt-0.5">Passo 2</span>
+                  <div>
+                    <h3 className="text-base font-semibold text-[#26332F]">Registre a entrada dos lotes</h3>
+                    <p className="text-sm text-[#4D5E58] mt-1">
+                      Informe data de validade, quantidade recebida e onde o lote foi guardado na cozinha.
+                    </p>
+                  </div>
+                </li>
+                <li className="bg-[#F4F6F5] border border-[#D9E2DE] rounded-[10px] p-5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+                  <span className="text-xs font-bold text-[#1F6F5C] whitespace-nowrap pt-0.5">Passo 3</span>
+                  <div>
+                    <h3 className="text-base font-semibold text-[#26332F]">Acompanhe e utilize na ordem certa</h3>
+                    <p className="text-sm text-[#4D5E58] mt-1">
+                      Visualize prioridades do dia e dê saída sempre nos ingredientes que vencem primeiro.
+                    </p>
+                  </div>
+                </li>
+              </ol>
             </div>
           </section>
         </main>
 
-        <footer className="bg-white border-t border-[#dce5df]">
-          <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-6 flex items-center justify-between gap-4 flex-wrap text-sm text-[#5c7369]">
-            <span>ValidaChef · Gestão de insumos e controle de validade</span>
-            <div className="flex items-center gap-4">
-              <button type="button" onClick={() => navegar('login')} className="font-semibold text-[#047857] hover:underline">
-                Entrar
+        <footer className="bg-[#F4F6F5] py-8">
+          <div className="max-w-[1180px] mx-auto px-4 md:px-6 flex items-center justify-between gap-6 flex-wrap">
+            <div>
+              <span className="inline-block text-lg font-bold text-[#1F6F5C]">ValidaChef</span>
+              <p className="text-sm text-[#687A73] mt-0.5">
+                Sistema de gestão de insumos, lotes e controle de validade para restaurantes e dark kitchens.
+              </p>
+            </div>
+            <div className="flex items-center gap-5 flex-wrap text-sm font-medium text-[#1F6F5C]">
+              <button type="button" onClick={() => rolarParaSecao('beneficios')} className="hover:underline">
+                Benefícios
               </button>
-              <button type="button" onClick={() => navegar('cadastro')} className="font-semibold text-[#047857] hover:underline">
-                Cadastrar Restaurante
+              <button type="button" onClick={() => rolarParaSecao('como-funciona')} className="hover:underline">
+                Como funciona
+              </button>
+              <button type="button" onClick={() => navegar('login')} className="hover:underline">
+                Acessar o sistema
               </button>
             </div>
           </div>

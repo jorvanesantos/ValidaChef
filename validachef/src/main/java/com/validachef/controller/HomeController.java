@@ -13,6 +13,6 @@ public class HomeController {
                 && !"anonymousUser".equals(authentication.getPrincipal())) {
             return "redirect:/dashboard";
         }
-        return "home";
+        return "inicio";
     }
 }
