@@ -1,8 +1,8 @@
 package com.validachef.enums;
 
 public enum PerfilUsuario {
-    ADMIN_RESTAURANTE("Administrador do Restaurante"),
-    OPERADOR_COZINHA("Operador de Cozinha");
+    ADMIN("Administrador"),
+    FUNCIONARIO("Funcionário");
 
     private final String descricao;
 

@@ -61,14 +61,14 @@
                         </thead>
                         <tbody>
                         <tr th:each="resumo : ${insumos}"
-                            th:attr="data-search-text=${resumo.insumo.nome + ' ' + resumo.insumo.categoria.descricao}">
+                            th:attr="data-search-text=${resumo.insumo.nome + ' ' + (resumo.insumo.categoria != null ? resumo.insumo.categoria.descricao : '')}">
                             <td>
                                 <div th:text="${resumo.insumo.nome}">Nome do insumo</div>
                                 <div class="meta-inline"
-                                     th:if="${resumo.insumo.observacoes != null}"
-                                     th:text="${resumo.insumo.observacoes}">Obs</div>
+                                     th:if="${resumo.insumo.descricao != null}"
+                                     th:text="${resumo.insumo.descricao}">Descrição</div>
                             </td>
-                            <td th:text="${resumo.insumo.categoria.descricao}">Categoria</td>
+                            <td th:text="${resumo.insumo.categoria != null ? resumo.insumo.categoria.descricao : 'Sem categoria'}">Categoria</td>
                             <td class="text-right num"
                                 th:text="${#numbers.formatDecimal(resumo.estoqueAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${resumo.insumo.unidadeMedida.sigla}">0,000 kg</td>
                             <td class="text-right num"
@@ -83,7 +83,7 @@
                                     <form th:action="@{/insumos/{id}/inativar(id=${resumo.insumo.id})}"
                                           method="post"
                                           data-confirm-title="Inativar insumo"
-                                          data-confirm-message="Deseja realmente inativar este insumo? Isso só é permitido quando não há saldo em lotes ativos.">
+                                          data-confirm-message="Deseja realmente inativar este insumo? Isso só é permitido quando não há saldo disponível em lotes.">
                                         <button type="submit" class="btn btn-danger-ghost">Inativar</button>
                                     </form>
                                 </div>

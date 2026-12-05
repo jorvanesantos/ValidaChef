@@ -16,7 +16,7 @@
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Movimentações de estoque</h1>
-                    <p class="page-subtitle">Saídas por ordem de validade, ajustes manuais por lote e trilha de auditoria.</p>
+                    <p class="page-subtitle">Saídas por ordem de validade, lançamentos manuais por lote e histórico auditável.</p>
                 </div>
             </div>
 
@@ -30,9 +30,9 @@
                         <button type="button"
                                 role="tab"
                                 class="segmented-btn"
-                                th:classappend="${abaAtiva == null or abaAtiva == 'fefo'} ? 'active' : ''"
-                                th:attr="aria-selected=${abaAtiva == null or abaAtiva == 'fefo'}"
-                                data-tab-target="fefo">Saída por validade</button>
+                                th:classappend="${abaAtiva == null or abaAtiva == 'validade'} ? 'active' : ''"
+                                th:attr="aria-selected=${abaAtiva == null or abaAtiva == 'validade'}"
+                                data-tab-target="validade">Saída por validade</button>
                         <button type="button"
                                 role="tab"
                                 class="segmented-btn"
@@ -44,16 +44,16 @@
 
                 <div class="panel-body">
                     <div class="tab-panel"
-                         data-tab-panel="fefo"
+                         data-tab-panel="validade"
                          th:attr="hidden=${abaAtiva == 'manual'} ? 'hidden' : null">
                         <p class="panel-subtitle" style="margin-bottom: 16px;">
-                            O sistema dá baixa primeiro nos lotes válidos que vencem antes e ignora lotes vencidos.
+                            O sistema dá baixa primeiro nos lotes válidos que vencem antes e bloqueia automaticamente lotes vencidos.
                         </p>
-                        <form th:action="@{/movimentacoes/consumo-fefo}" th:object="${consumoFefoForm}" method="post" novalidate>
+                        <form th:action="@{/movimentacoes/saida-validade}" th:object="${consumoValidadeForm}" method="post" novalidate>
                             <div class="form-grid">
                                 <div class="form-field">
-                                    <label for="fefo-insumo" class="form-label">Insumo</label>
-                                    <select id="fefo-insumo" th:field="*{insumoId}" class="form-control">
+                                    <label for="validade-insumo" class="form-label">Insumo</label>
+                                    <select id="validade-insumo" th:field="*{insumoId}" class="form-control">
                                         <option value="">Selecione o insumo...</option>
                                         <option th:each="insumo : ${insumos}"
                                                 th:value="${insumo.id}"
@@ -63,15 +63,21 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="fefo-quantidade" class="form-label">Quantidade consumida</label>
-                                    <input id="fefo-quantidade" type="number" step="0.001" min="0.001" th:field="*{quantidade}" class="form-control num">
+                                    <label for="validade-quantidade" class="form-label">Quantidade consumida</label>
+                                    <input id="validade-quantidade" type="number" step="0.001" min="0.001" th:field="*{quantidade}" class="form-control num">
                                     <span class="field-error" th:if="${#fields.hasErrors('quantidade')}" th:errors="*{quantidade}">Erro</span>
                                 </div>
 
-                                <div class="form-field full">
-                                    <label for="fefo-motivo" class="form-label">Motivo / Produção</label>
-                                    <input id="fefo-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Ex.: Produção turno da noite">
+                                <div class="form-field">
+                                    <label for="validade-motivo" class="form-label">Motivo / Produção</label>
+                                    <input id="validade-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Ex.: Produção turno da noite">
                                     <span class="field-error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</span>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="validade-observacao" class="form-label">Observação (opcional)</label>
+                                    <input id="validade-observacao" type="text" th:field="*{observacao}" class="form-control" placeholder="Detalhes adicionais">
+                                    <span class="field-error" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}">Erro</span>
                                 </div>
                             </div>
 
@@ -92,7 +98,7 @@
                                         <option value="">Selecione o lote...</option>
                                         <option th:each="item : ${lotes}"
                                                 th:value="${item.lote.id}"
-                                                th:text="${item.lote.codigoLote} + ' · ' + ${item.lote.insumo.nome} + ' (' + ${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla} + ')'">Lote</option>
+                                                th:text="${(item.lote.numeroLote != null ? item.lote.numeroLote : '#' + item.lote.id)} + ' · ' + ${item.lote.insumo.nome} + ' (' + ${#numbers.formatDecimal(item.lote.quantidadeDisponivel, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla} + ')'">Lote</option>
                                     </select>
                                     <span class="field-error" th:if="${#fields.hasErrors('loteId')}" th:errors="*{loteId}">Erro</span>
                                 </div>
@@ -116,8 +122,14 @@
 
                                 <div class="form-field">
                                     <label for="manual-motivo" class="form-label">Motivo</label>
-                                    <input id="manual-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Opcional">
+                                    <input id="manual-motivo" type="text" th:field="*{motivo}" class="form-control" placeholder="Obrigatório em caso de descarte">
                                     <span class="field-error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</span>
+                                </div>
+
+                                <div class="form-field full">
+                                    <label for="manual-observacao" class="form-label">Observação (opcional)</label>
+                                    <input id="manual-observacao" type="text" th:field="*{observacao}" class="form-control" placeholder="Notas complementares sobre a movimentação">
+                                    <span class="field-error" th:if="${#fields.hasErrors('observacao')}" th:errors="*{observacao}">Erro</span>
                                 </div>
                             </div>
 
@@ -133,7 +145,7 @@
                 <div class="panel-header">
                     <div>
                         <h2 id="titulo-historico" class="panel-title">Histórico de movimentações</h2>
-                        <p class="panel-subtitle">Registro cronológico de entradas, consumos, descartes e ajustes.</p>
+                        <p class="panel-subtitle">Registro cronológico de entradas, saídas, descartes e ajustes.</p>
                     </div>
                 </div>
 
@@ -142,14 +154,14 @@
                         <input type="search"
                                data-search-input
                                class="form-control"
-                               placeholder="Filtrar histórico por insumo, lote ou motivo...">
+                               placeholder="Filtrar histórico por insumo, lote, motivo ou responsável...">
                     </div>
                     <div class="segmented-control" role="group" aria-label="Filtrar por tipo de movimentação">
                         <button type="button" class="segmented-btn active" data-status-filter="TODOS">Todos</button>
                         <button type="button" class="segmented-btn" data-status-filter="ENTRADA">Entradas</button>
-                        <button type="button" class="segmented-btn" data-status-filter="SAIDA_CONSUMO">Consumo</button>
-                        <button type="button" class="segmented-btn" data-status-filter="DESCARTE_VENCIMENTO">Descarte</button>
-                        <button type="button" class="segmented-btn" data-status-filter="AJUSTE_INVENTARIO">Ajustes</button>
+                        <button type="button" class="segmented-btn" data-status-filter="SAIDA">Saídas</button>
+                        <button type="button" class="segmented-btn" data-status-filter="DESCARTE">Descartes</button>
+                        <button type="button" class="segmented-btn" data-status-filter="AJUSTE">Ajustes</button>
                     </div>
                 </div>
 
@@ -168,23 +180,28 @@
                             <th>Tipo</th>
                             <th class="text-right">Quantidade</th>
                             <th>Motivo</th>
+                            <th>Responsável</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="mov : ${movimentacoes}"
                             th:attr="data-status=${mov.tipo.name()},
-                                     data-search-text=${mov.lote.insumo.nome + ' ' + mov.lote.codigoLote + ' ' + (mov.motivo != null ? mov.motivo : '')}">
-                            <td class="mono" th:text="${#temporals.format(mov.dataHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                                     data-search-text=${mov.lote.insumo.nome + ' ' + (mov.lote.numeroLote != null ? mov.lote.numeroLote : '') + ' ' + mov.motivo + ' ' + (mov.usuario != null ? mov.usuario.nome : '')}">
+                            <td class="mono" th:text="${#temporals.format(mov.dataMovimentacao, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
                             <td th:text="${mov.lote.insumo.nome}">Insumo</td>
-                            <td class="mono" th:text="${mov.lote.codigoLote}">LOTE-01</td>
+                            <td class="mono" th:text="${mov.lote.numeroLote != null ? mov.lote.numeroLote : '#' + mov.lote.id}">LOTE-01</td>
                             <td>
                                 <span class="status-label"
-                                      th:classappend="${mov.tipo.name() == 'DESCARTE_VENCIMENTO'} ? 'status-danger' : (${mov.tipo.name() == 'ENTRADA'} ? 'status-ok' : 'status-warn')"
+                                      th:classappend="${mov.tipo.name() == 'DESCARTE'} ? 'status-danger' : (${mov.tipo.name() == 'ENTRADA'} ? 'status-ok' : 'status-warn')"
                                       th:text="${mov.tipo.descricao}">Tipo</span>
                             </td>
                             <td class="text-right num"
                                 th:text="${#numbers.formatDecimal(mov.quantidade, 1, 'POINT', 3, 'COMMA')} + ' ' + ${mov.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
-                            <td th:text="${mov.motivo != null ? mov.motivo : '-'}">-</td>
+                            <td>
+                                <div th:text="${mov.motivo}">Motivo</div>
+                                <div class="meta-inline" th:if="${mov.observacao != null}" th:text="${mov.observacao}">Observação</div>
+                            </td>
+                            <td th:text="${mov.usuario != null ? mov.usuario.nome : 'Sistema'}">Responsável</td>
                         </tr>
                         </tbody>
                     </table>

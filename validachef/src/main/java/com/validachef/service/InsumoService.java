@@ -4,13 +4,16 @@ import com.validachef.dto.InsumoFormDTO;
 import com.validachef.dto.ResumoEstoqueInsumoDTO;
 import com.validachef.entity.Insumo;
 import com.validachef.entity.Restaurante;
+import com.validachef.enums.CategoriaInsumo;
 import com.validachef.repository.InsumoRepository;
 import com.validachef.repository.LoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class InsumoService {
@@ -35,12 +38,30 @@ public class InsumoService {
 
     @Transactional(readOnly = true)
     public List<ResumoEstoqueInsumoDTO> listarResumoEstoque() {
+        return listarResumoEstoque(null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResumoEstoqueInsumoDTO> listarResumoEstoque(String busca, CategoriaInsumo categoria) {
         Long restauranteId = usuarioAutenticadoService.getRestauranteIdAtual();
-        return insumoRepository.findByRestauranteIdAndAtivoTrueOrderByNomeAsc(restauranteId).stream()
-                .map(insumo -> {
-                    BigDecimal total = loteRepository.somarEstoqueAtualPorInsumo(insumo.getId(), restauranteId);
-                    return new ResumoEstoqueInsumoDTO(insumo, total != null ? total : BigDecimal.ZERO);
-                })
+        List<Insumo> ativos = insumoRepository.findByRestauranteIdAndAtivoTrueOrderByNomeAsc(restauranteId);
+
+        Map<Long, BigDecimal> estoquePorInsumo = new HashMap<>();
+        for (Object[] linha : loteRepository.somarEstoqueDisponivelAgrupadoPorInsumo(restauranteId)) {
+            Long insumoId = (Long) linha[0];
+            BigDecimal total = (BigDecimal) linha[1];
+            estoquePorInsumo.put(insumoId, total != null ? total : BigDecimal.ZERO);
+        }
+
+        String termo = busca != null ? busca.trim().toLowerCase() : "";
+
+        return ativos.stream()
+                .filter(insumo -> categoria == null || insumo.getCategoria() == categoria)
+                .filter(insumo -> termo.isEmpty() || insumo.getNome().toLowerCase().contains(termo))
+                .map(insumo -> new ResumoEstoqueInsumoDTO(
+                        insumo,
+                        estoquePorInsumo.getOrDefault(insumo.getId(), BigDecimal.ZERO)
+                ))
                 .toList();
     }
 
@@ -64,20 +85,27 @@ public class InsumoService {
                 throw new RegraNegocioException("Já existe outro insumo cadastrado com esse nome.");
             }
         } else {
-            insumoRepository.findByNomeIgnoreCaseAndRestauranteId(nomeNormalizado, restauranteId).ifPresent(existente -> {
-                throw new RegraNegocioException("Já existe um insumo cadastrado com esse nome.");
-            });
-            insumo = new Insumo();
-            insumo.setRestaurante(restaurante);
-            insumo.setAtivo(true);
+            var existenteOpt = insumoRepository.findByNomeIgnoreCaseAndRestauranteId(nomeNormalizado, restauranteId);
+            if (existenteOpt.isPresent()) {
+                Insumo existente = existenteOpt.get();
+                if (existente.isAtivo()) {
+                    throw new RegraNegocioException("Já existe um insumo ativo cadastrado com esse nome.");
+                }
+                insumo = existente;
+                insumo.setAtivo(true);
+            } else {
+                insumo = new Insumo();
+                insumo.setRestaurante(restaurante);
+                insumo.setAtivo(true);
+            }
         }
 
         insumo.setNome(nomeNormalizado);
         insumo.setCategoria(dto.getCategoria());
         insumo.setUnidadeMedida(dto.getUnidadeMedida());
         insumo.setEstoqueMinimo(dto.getEstoqueMinimo());
-        insumo.setObservacoes(dto.getObservacoes() != null && !dto.getObservacoes().isBlank()
-                ? dto.getObservacoes().trim()
+        insumo.setDescricao(dto.getDescricao() != null && !dto.getDescricao().isBlank()
+                ? dto.getDescricao().trim()
                 : null);
 
         return insumoRepository.save(insumo);
@@ -87,9 +115,9 @@ public class InsumoService {
     public void inativar(Long id) {
         Long restauranteId = usuarioAutenticadoService.getRestauranteIdAtual();
         Insumo insumo = buscarPorId(id);
-        BigDecimal estoqueAtual = loteRepository.somarEstoqueAtualPorInsumo(id, restauranteId);
+        BigDecimal estoqueAtual = loteRepository.somarEstoqueDisponivelPorInsumo(id, restauranteId);
         if (estoqueAtual != null && estoqueAtual.compareTo(BigDecimal.ZERO) > 0) {
-            throw new RegraNegocioException("Não é possível inativar um insumo que ainda possui saldo em lotes ativos.");
+            throw new RegraNegocioException("Não é possível inativar um insumo que ainda possui saldo disponível em lotes.");
         }
         insumo.setAtivo(false);
         insumoRepository.save(insumo);

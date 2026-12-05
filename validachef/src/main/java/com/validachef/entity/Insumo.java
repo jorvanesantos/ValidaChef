@@ -10,6 +10,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -30,8 +31,12 @@ import java.util.Objects;
 
 @Entity
 @Table(
-    name = "insumos",
-    uniqueConstraints = @UniqueConstraint(name = "uk_insumo_nome_restaurante", columnNames = {"nome", "restaurante_id"})
+    name = "insumo",
+    uniqueConstraints = @UniqueConstraint(name = "uk_insumo_restaurante_nome", columnNames = {"restaurante_id", "nome"}),
+    indexes = {
+        @Index(name = "idx_insumo_restaurante", columnList = "restaurante_id"),
+        @Index(name = "idx_insumo_restaurante_ativo", columnList = "restaurante_id, ativo")
+    }
 )
 public class Insumo {
 
@@ -49,9 +54,12 @@ public class Insumo {
     @Column(nullable = false, length = 120)
     private String nome;
 
-    @NotNull(message = "A categoria do insumo é obrigatória.")
+    @Size(max = 1000, message = "A descrição deve ter no máximo 1000 caracteres.")
+    @Column(columnDefinition = "TEXT")
+    private String descricao;
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 40)
+    @Column(length = 60)
     private CategoriaInsumo categoria;
 
     @NotNull(message = "A unidade de medida é obrigatória.")
@@ -64,18 +72,14 @@ public class Insumo {
     @Column(name = "estoque_minimo", nullable = false, precision = 12, scale = 3)
     private BigDecimal estoqueMinimo = BigDecimal.ZERO;
 
-    @Size(max = 500, message = "As observações devem ter no máximo 500 caracteres.")
-    @Column(length = 500)
-    private String observacoes;
-
     @Column(nullable = false)
     private boolean ativo = true;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
+    @Column(name = "data_criacao", nullable = false, updatable = false)
+    private LocalDateTime dataCriacao;
 
-    @Column(name = "atualizado_em", nullable = false)
-    private LocalDateTime atualizadoEm;
+    @Column(name = "data_atualizacao", nullable = false)
+    private LocalDateTime dataAtualizacao;
 
     @OneToMany(mappedBy = "insumo", fetch = FetchType.LAZY)
     private List<Lote> lotes = new ArrayList<>();
@@ -86,13 +90,15 @@ public class Insumo {
     @PrePersist
     protected void aoCriar() {
         LocalDateTime agora = LocalDateTime.now();
-        this.criadoEm = agora;
-        this.atualizadoEm = agora;
+        if (this.dataCriacao == null) {
+            this.dataCriacao = agora;
+        }
+        this.dataAtualizacao = agora;
     }
 
     @PreUpdate
     protected void aoAtualizar() {
-        this.atualizadoEm = LocalDateTime.now();
+        this.dataAtualizacao = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -119,6 +125,14 @@ public class Insumo {
         this.nome = nome;
     }
 
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
     public CategoriaInsumo getCategoria() {
         return categoria;
     }
@@ -143,14 +157,6 @@ public class Insumo {
         this.estoqueMinimo = estoqueMinimo;
     }
 
-    public String getObservacoes() {
-        return observacoes;
-    }
-
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
-    }
-
     public boolean isAtivo() {
         return ativo;
     }
@@ -159,12 +165,20 @@ public class Insumo {
         this.ativo = ativo;
     }
 
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
     }
 
-    public LocalDateTime getAtualizadoEm() {
-        return atualizadoEm;
+    public void setDataCriacao(LocalDateTime dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
+
+    public LocalDateTime getDataAtualizacao() {
+        return dataAtualizacao;
+    }
+
+    public void setDataAtualizacao(LocalDateTime dataAtualizacao) {
+        this.dataAtualizacao = dataAtualizacao;
     }
 
     public List<Lote> getLotes() {

@@ -2,19 +2,19 @@
    CONFIGURAÇÕES GERAIS
    ========================================================= */
 :root {
-  --verde-principal: #1F6F5C;
-  --verde-escuro: #165244;
-  --verde-suave: #EBF4F1;
-  --laranja-destaque: #E8833A;
-  --laranja-escuro: #C96A24;
-  --fundo-pagina: #F4F6F5;
-  --branco: #FFFFFF;
-  --texto-principal: #26332F;
-  --texto-secundario: #4D5E58;
-  --texto-suave: #687A73;
-  --borda-suave: #D9E2DE;
-  --sombra-leve: 0 10px 28px rgba(31, 111, 92, 0.08);
-  --raio-padrao: 10px;
+  --verde-principal: #047857;
+  --verde-escuro: #064e3b;
+  --verde-suave: #ecfdf5;
+  --laranja-destaque: #d97706;
+  --laranja-escuro: #b45309;
+  --fundo-pagina: #f4f7f5;
+  --branco: #ffffff;
+  --texto-principal: #0b1f1a;
+  --texto-secundario: #3b5249;
+  --texto-suave: #5c7369;
+  --borda-suave: #dce5df;
+  --sombra-leve: 0 10px 28px rgba(6, 78, 59, 0.08);
+  --raio-padrao: 8px;
   --raio-menor: 6px;
 }
 
@@ -30,11 +30,15 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--fundo-pagina);
   color: var(--texto-principal);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 h1, h2, h3, p, ul, ol {

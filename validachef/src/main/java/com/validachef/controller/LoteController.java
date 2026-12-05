@@ -5,7 +5,7 @@ import com.validachef.dto.LoteValidadeResumoDTO;
 import com.validachef.enums.StatusValidade;
 import com.validachef.service.InsumoService;
 import com.validachef.service.LoteService;
-import com.validachef.service.MovimentacaoEstoqueService;
+import com.validachef.service.MovimentacaoService;
 import com.validachef.service.RegraNegocioException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -27,11 +27,11 @@ public class LoteController {
 
     private final LoteService loteService;
     private final InsumoService insumoService;
-    private final MovimentacaoEstoqueService movimentacaoService;
+    private final MovimentacaoService movimentacaoService;
 
     public LoteController(LoteService loteService,
                           InsumoService insumoService,
-                          MovimentacaoEstoqueService movimentacaoService) {
+                          MovimentacaoService movimentacaoService) {
         this.loteService = loteService;
         this.insumoService = insumoService;
         this.movimentacaoService = movimentacaoService;
@@ -39,9 +39,7 @@ public class LoteController {
 
     @GetMapping
     public String listar(@RequestParam(required = false) StatusValidade status, Model model) {
-        List<LoteValidadeResumoDTO> lotes = loteService.listarLotesDisponiveisFefo().stream()
-                .filter(item -> status == null || item.getStatusValidade() == status)
-                .toList();
+        List<LoteValidadeResumoDTO> lotes = loteService.listarLotesDisponiveis(status);
 
         model.addAttribute("lotes", lotes);
         model.addAttribute("statusSelecionado", status);
@@ -82,7 +80,7 @@ public class LoteController {
                             @RequestParam(required = false, defaultValue = "/lotes") String retorno,
                             RedirectAttributes redirectAttributes) {
         try {
-            movimentacaoService.descartarLoteVencido(id, motivo);
+            movimentacaoService.descartarLote(id, motivo);
             redirectAttributes.addFlashAttribute("sucesso", "Descarte do lote registrado com sucesso.");
         } catch (RegraNegocioException ex) {
             redirectAttributes.addFlashAttribute("erro", ex.getMessage());

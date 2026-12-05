@@ -44,18 +44,19 @@ class LoteValidadeTest {
     }
 
     @Test
-    void deveCalcularStatusEsgotadoQuandoQuantidadeAtualZerada() {
+    void deveCalcularStatusEsgotadoQuandoQuantidadeDisponivelZerada() {
         LocalDate hoje = LocalDate.of(2026, 5, 10);
         Lote lote = criarLoteComValidade(hoje.plusDays(12), BigDecimal.ZERO);
 
         assertEquals(StatusValidade.ESGOTADO, lote.calcularStatusValidade(hoje, 5));
     }
 
-    private Lote criarLoteComValidade(LocalDate validade, BigDecimal quantidadeAtual) {
+    private Lote criarLoteComValidade(LocalDate validade, BigDecimal quantidadeDisponivel) {
         Lote lote = new Lote();
-        lote.setCodigoLote("LOTE-001");
+        lote.setNumeroLote("LOTE-001");
         lote.setQuantidadeInicial(new BigDecimal("10.000"));
-        lote.setQuantidadeAtual(quantidadeAtual);
+        lote.setQuantidadeDisponivel(quantidadeDisponivel);
+        lote.setCustoUnitario(new BigDecimal("15.00"));
         lote.setDataEntrada(validade.minusDays(15));
         lote.setDataValidade(validade);
         return lote;

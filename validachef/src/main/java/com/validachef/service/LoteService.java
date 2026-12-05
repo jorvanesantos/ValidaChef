@@ -5,13 +5,16 @@ import com.validachef.dto.LoteFormDTO;
 import com.validachef.dto.LoteValidadeResumoDTO;
 import com.validachef.entity.Insumo;
 import com.validachef.entity.Lote;
-import com.validachef.entity.MovimentacaoEstoque;
+import com.validachef.entity.Movimentacao;
+import com.validachef.entity.Usuario;
+import com.validachef.enums.StatusValidade;
 import com.validachef.enums.TipoMovimentacao;
 import com.validachef.repository.LoteRepository;
-import com.validachef.repository.MovimentacaoEstoqueRepository;
+import com.validachef.repository.MovimentacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -19,13 +22,13 @@ import java.util.List;
 public class LoteService {
 
     private final LoteRepository loteRepository;
-    private final MovimentacaoEstoqueRepository movimentacaoRepository;
+    private final MovimentacaoRepository movimentacaoRepository;
     private final InsumoService insumoService;
     private final UsuarioAutenticadoService usuarioAutenticadoService;
     private final ValidaChefProperties properties;
 
     public LoteService(LoteRepository loteRepository,
-                       MovimentacaoEstoqueRepository movimentacaoRepository,
+                       MovimentacaoRepository movimentacaoRepository,
                        InsumoService insumoService,
                        UsuarioAutenticadoService usuarioAutenticadoService,
                        ValidaChefProperties properties) {
@@ -37,12 +40,18 @@ public class LoteService {
     }
 
     @Transactional(readOnly = true)
-    public List<LoteValidadeResumoDTO> listarLotesDisponiveisFefo() {
+    public List<LoteValidadeResumoDTO> listarLotesDisponiveis() {
+        return listarLotesDisponiveis(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LoteValidadeResumoDTO> listarLotesDisponiveis(StatusValidade statusFiltro) {
         Long restauranteId = usuarioAutenticadoService.getRestauranteIdAtual();
         LocalDate hoje = LocalDate.now();
         int diasAlerta = properties.getDiasAlertaVencimento();
         return loteRepository.findLotesDisponiveisOrdenadosPorValidade(restauranteId).stream()
                 .map(lote -> new LoteValidadeResumoDTO(lote, hoje, diasAlerta))
+                .filter(resumo -> statusFiltro == null || resumo.getStatusValidade() == statusFiltro)
                 .toList();
     }
 
@@ -71,9 +80,9 @@ public class LoteService {
             throw new RegraNegocioException("Não é possível registrar lote para um insumo inativo.");
         }
 
-        String codigoNormalizado = dto.getCodigoLote().trim();
-        if (loteRepository.existsByCodigoLoteIgnoreCaseAndInsumoId(codigoNormalizado, insumo.getId())) {
-            throw new RegraNegocioException("Já existe um lote com esse código para o insumo selecionado.");
+        String numeroNormalizado = dto.getNumeroLote().trim();
+        if (loteRepository.existsByNumeroLoteIgnoreCaseAndInsumoId(numeroNormalizado, insumo.getId())) {
+            throw new RegraNegocioException("Já existe um lote com esse número para o insumo selecionado.");
         }
 
         if (dto.getDataValidade().isBefore(dto.getDataEntrada())) {
@@ -82,23 +91,26 @@ public class LoteService {
 
         Lote lote = new Lote();
         lote.setInsumo(insumo);
-        lote.setCodigoLote(codigoNormalizado);
+        lote.setNumeroLote(numeroNormalizado);
         lote.setFornecedor(normalizarTextoOpcional(dto.getFornecedor()));
         lote.setLocalArmazenamento(normalizarTextoOpcional(dto.getLocalArmazenamento()));
         lote.setQuantidadeInicial(dto.getQuantidadeInicial());
-        lote.setQuantidadeAtual(dto.getQuantidadeInicial());
+        lote.setQuantidadeDisponivel(dto.getQuantidadeInicial());
+        lote.setCustoUnitario(dto.getCustoUnitario() != null ? dto.getCustoUnitario() : BigDecimal.ZERO);
         lote.setDataEntrada(dto.getDataEntrada());
         lote.setDataValidade(dto.getDataValidade());
-        lote.setObservacoes(normalizarTextoOpcional(dto.getObservacoes()));
-        lote.setAtivo(true);
 
         Lote loteSalvo = loteRepository.save(lote);
 
-        MovimentacaoEstoque entrada = new MovimentacaoEstoque(
+        Usuario usuarioAtual = usuarioAutenticadoService.getUsuarioAtualOpcional().orElse(null);
+        Movimentacao entrada = new Movimentacao(
+                insumo.getRestaurante(),
                 loteSalvo,
+                usuarioAtual,
                 TipoMovimentacao.ENTRADA,
                 dto.getQuantidadeInicial(),
-                "Entrada inicial do lote " + codigoNormalizado
+                "Entrada inicial do lote " + numeroNormalizado,
+                null
         );
         movimentacaoRepository.save(entrada);
 

@@ -77,7 +77,7 @@
     });
   });
 
-  // 3. Abas da página de movimentações (Consumo FEFO vs Movimentação Manual)
+  // 3. Abas da página de movimentações (Saída por validade vs Movimentação por lote)
   const tabTriggers = document.querySelectorAll("[data-tab-target]");
   if (tabTriggers.length > 0) {
     tabTriggers.forEach(function (btn) {

@@ -9,11 +9,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,12 +29,21 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "usuarios")
+@Table(
+    name = "usuario",
+    uniqueConstraints = @UniqueConstraint(name = "uk_usuario_email", columnNames = "email"),
+    indexes = @Index(name = "idx_usuario_restaurante", columnList = "restaurante_id")
+)
 public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotNull(message = "O restaurante do usuário é obrigatório.")
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "restaurante_id", nullable = false)
+    private Restaurante restaurante;
 
     @NotBlank(message = "O nome do responsável é obrigatório.")
     @Size(max = 120, message = "O nome deve ter no máximo 120 caracteres.")
@@ -43,45 +53,32 @@ public class Usuario implements UserDetails {
     @NotBlank(message = "O e-mail é obrigatório.")
     @Email(message = "Informe um e-mail válido.")
     @Size(max = 160, message = "O e-mail deve ter no máximo 160 caracteres.")
-    @Column(nullable = false, unique = true, length = 160)
+    @Column(nullable = false, length = 160)
     private String email;
 
     @NotBlank(message = "A senha é obrigatória.")
-    @Column(nullable = false, length = 255)
-    private String senhaHash;
+    @Column(name = "senha", nullable = false, length = 255)
+    private String senha;
 
     @NotNull(message = "O perfil do usuário é obrigatório.")
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private PerfilUsuario perfil = PerfilUsuario.ADMIN_RESTAURANTE;
-
-    @NotNull(message = "O restaurante do usuário é obrigatório.")
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "restaurante_id", nullable = false)
-    private Restaurante restaurante;
+    @Column(nullable = false, length = 20)
+    private PerfilUsuario perfil = PerfilUsuario.FUNCIONARIO;
 
     @Column(nullable = false)
     private boolean ativo = true;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
-
-    @Column(name = "atualizado_em", nullable = false)
-    private LocalDateTime atualizadoEm;
+    @Column(name = "data_criacao", nullable = false, updatable = false)
+    private LocalDateTime dataCriacao;
 
     public Usuario() {
     }
 
     @PrePersist
     protected void aoCriar() {
-        LocalDateTime agora = LocalDateTime.now();
-        this.criadoEm = agora;
-        this.atualizadoEm = agora;
-    }
-
-    @PreUpdate
-    protected void aoAtualizar() {
-        this.atualizadoEm = LocalDateTime.now();
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
     }
 
     @Override
@@ -91,7 +88,7 @@ public class Usuario implements UserDetails {
 
     @Override
     public String getPassword() {
-        return senhaHash;
+        return senha;
     }
 
     @Override
@@ -127,6 +124,14 @@ public class Usuario implements UserDetails {
         this.id = id;
     }
 
+    public Restaurante getRestaurante() {
+        return restaurante;
+    }
+
+    public void setRestaurante(Restaurante restaurante) {
+        this.restaurante = restaurante;
+    }
+
     public String getNome() {
         return nome;
     }
@@ -143,12 +148,12 @@ public class Usuario implements UserDetails {
         this.email = email;
     }
 
-    public String getSenhaHash() {
-        return senhaHash;
+    public String getSenha() {
+        return senha;
     }
 
-    public void setSenhaHash(String senhaHash) {
-        this.senhaHash = senhaHash;
+    public void setSenha(String senha) {
+        this.senha = senha;
     }
 
     public PerfilUsuario getPerfil() {
@@ -159,14 +164,6 @@ public class Usuario implements UserDetails {
         this.perfil = perfil;
     }
 
-    public Restaurante getRestaurante() {
-        return restaurante;
-    }
-
-    public void setRestaurante(Restaurante restaurante) {
-        this.restaurante = restaurante;
-    }
-
     public boolean isAtivo() {
         return ativo;
     }
@@ -175,12 +172,12 @@ public class Usuario implements UserDetails {
         this.ativo = ativo;
     }
 
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
     }
 
-    public LocalDateTime getAtualizadoEm() {
-        return atualizadoEm;
+    public void setDataCriacao(LocalDateTime dataCriacao) {
+        this.dataCriacao = dataCriacao;
     }
 
     @Override

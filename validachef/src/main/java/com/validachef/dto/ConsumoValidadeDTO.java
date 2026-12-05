@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-public class ConsumoFefoDTO {
+public class ConsumoValidadeDTO {
 
     @NotNull(message = "Selecione o insumo para consumo.")
     private Long insumoId;
@@ -17,6 +17,9 @@ public class ConsumoFefoDTO {
 
     @Size(max = 255, message = "O motivo deve ter no máximo 255 caracteres.")
     private String motivo;
+
+    @Size(max = 1000, message = "A observação deve ter no máximo 1000 caracteres.")
+    private String observacao;
 
     public Long getInsumoId() {
         return insumoId;
@@ -40,5 +43,13 @@ public class ConsumoFefoDTO {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public String getObservacao() {
+        return observacao;
+    }
+
+    public void setObservacao(String observacao) {
+        this.observacao = observacao;
     }
 }

@@ -35,11 +35,7 @@ public class InsumoController {
     public String listar(@RequestParam(required = false) String busca,
                          @RequestParam(required = false) CategoriaInsumo categoria,
                          Model model) {
-        List<ResumoEstoqueInsumoDTO> insumos = insumoService.listarResumoEstoque().stream()
-                .filter(item -> categoria == null || item.getInsumo().getCategoria() == categoria)
-                .filter(item -> busca == null || busca.isBlank()
-                        || item.getInsumo().getNome().toLowerCase().contains(busca.trim().toLowerCase()))
-                .toList();
+        List<ResumoEstoqueInsumoDTO> insumos = insumoService.listarResumoEstoque(busca, categoria);
 
         model.addAttribute("insumos", insumos);
         model.addAttribute("categorias", CategoriaInsumo.values());
@@ -66,7 +62,7 @@ public class InsumoController {
             dto.setCategoria(insumo.getCategoria());
             dto.setUnidadeMedida(insumo.getUnidadeMedida());
             dto.setEstoqueMinimo(insumo.getEstoqueMinimo());
-            dto.setObservacoes(insumo.getObservacoes());
+            dto.setDescricao(insumo.getDescricao());
 
             model.addAttribute("insumoForm", dto);
             prepararOpcoesFormulario(model, true);

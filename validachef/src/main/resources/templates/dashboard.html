@@ -76,7 +76,7 @@
                             <th>Lote</th>
                             <th>Insumo</th>
                             <th>Local</th>
-                            <th class="text-right">Saldo atual</th>
+                            <th class="text-right">Saldo disponível</th>
                             <th>Validade</th>
                             <th>Situação</th>
                             <th class="text-right">Ações</th>
@@ -84,14 +84,16 @@
                         </thead>
                         <tbody>
                         <tr th:each="item : ${lotesEmAlerta}">
-                            <td class="mono" th:text="${item.lote.codigoLote}">LOTE-01</td>
+                            <td class="mono" th:text="${item.lote.numeroLote != null ? item.lote.numeroLote : '#' + item.lote.id}">LOTE-01</td>
                             <td>
                                 <div th:text="${item.lote.insumo.nome}">Insumo</div>
-                                <div class="meta-inline" th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
+                                <div class="meta-inline"
+                                     th:if="${item.lote.insumo.categoria != null}"
+                                     th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
                             </td>
                             <td th:text="${item.lote.localArmazenamento != null ? item.lote.localArmazenamento : 'Não informado'}">-</td>
                             <td class="text-right num"
-                                th:text="${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                                th:text="${#numbers.formatDecimal(item.lote.quantidadeDisponivel, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
                             <td class="mono" th:text="${#temporals.format(item.lote.dataValidade, 'dd/MM/yyyy')}">01/01/2026</td>
                             <td>
                                 <span class="status-label"
@@ -105,6 +107,7 @@
                                           method="post"
                                           data-confirm-title="Descartar lote vencido"
                                           data-confirm-message="Confirma o descarte integral do saldo restante deste lote vencido?">
+                                        <input type="hidden" name="motivo" value="Descarte integral por vencimento">
                                         <input type="hidden" name="retorno" value="/dashboard">
                                         <button type="submit" class="btn btn-danger-ghost">Descartar</button>
                                     </form>
@@ -160,14 +163,14 @@
                     <div class="panel-header">
                         <div>
                             <h2 id="titulo-movimentacoes-recentes" class="panel-title">Movimentações recentes</h2>
-                            <p class="panel-subtitle">Últimos registros de entrada, consumo e descarte.</p>
+                            <p class="panel-subtitle">Últimos registros de entrada, saída e descarte.</p>
                         </div>
                         <a th:href="@{/movimentacoes}" class="btn btn-link">Histórico completo</a>
                     </div>
 
                     <div th:if="${#lists.isEmpty(movimentacoesRecentes)}" class="empty-state">
                         <h3 class="empty-title">Sem movimentações registradas</h3>
-                        <p class="empty-description">As entradas de lotes, baixas de produção e descartes aparecerão aqui.</p>
+                        <p class="empty-description">As entradas de lotes, saídas de produção e descartes aparecerão aqui.</p>
                     </div>
 
                     <div th:if="${!#lists.isEmpty(movimentacoesRecentes)}" class="table-scroll">
@@ -182,10 +185,10 @@
                             </thead>
                             <tbody>
                             <tr th:each="mov : ${movimentacoesRecentes}">
-                                <td class="mono" th:text="${#temporals.format(mov.dataHora, 'dd/MM HH:mm')}">01/01 10:00</td>
+                                <td class="mono" th:text="${#temporals.format(mov.dataMovimentacao, 'dd/MM HH:mm')}">01/01 10:00</td>
                                 <td>
                                     <div th:text="${mov.lote.insumo.nome}">Insumo</div>
-                                    <div class="meta-inline mono" th:text="${mov.lote.codigoLote}">LOTE-01</div>
+                                    <div class="meta-inline mono" th:text="${mov.lote.numeroLote != null ? mov.lote.numeroLote : '#' + mov.lote.id}">LOTE-01</div>
                                 </td>
                                 <td th:text="${mov.tipo.descricao}">Entrada</td>
                                 <td class="text-right num"

@@ -22,6 +22,9 @@ public class MovimentacaoFormDTO {
     @Size(max = 255, message = "O motivo deve ter no máximo 255 caracteres.")
     private String motivo;
 
+    @Size(max = 1000, message = "A observação deve ter no máximo 1000 caracteres.")
+    private String observacao;
+
     public Long getLoteId() {
         return loteId;
     }
@@ -52,5 +55,13 @@ public class MovimentacaoFormDTO {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public String getObservacao() {
+        return observacao;
+    }
+
+    public void setObservacao(String observacao) {
+        this.observacao = observacao;
     }
 }

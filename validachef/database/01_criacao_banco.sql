@@ -21,10 +21,9 @@ CREATE TABLE IF NOT EXISTS restaurante (
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_restaurante PRIMARY KEY (id),
-    CONSTRAINT uk_restaurante_cnpj UNIQUE (cnpj)
+    CONSTRAINT uk_restaurante_cnpj UNIQUE (cnpj),
+    KEY idx_restaurante_ativo (ativo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_restaurante_ativo ON restaurante (ativo);
 
 -- -----------------------------------------------------------------------------
 -- 2. USUARIO
@@ -44,10 +43,9 @@ CREATE TABLE IF NOT EXISTS usuario (
         REFERENCES restaurante (id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT chk_usuario_perfil CHECK (perfil IN ('ADMIN', 'FUNCIONARIO'))
+    CONSTRAINT chk_usuario_perfil CHECK (perfil IN ('ADMIN', 'FUNCIONARIO')),
+    KEY idx_usuario_restaurante (restaurante_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_usuario_restaurante ON usuario (restaurante_id);
 
 -- -----------------------------------------------------------------------------
 -- 3. INSUMO
@@ -69,11 +67,10 @@ CREATE TABLE IF NOT EXISTS insumo (
         REFERENCES restaurante (id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT chk_insumo_estoque_minimo CHECK (estoque_minimo >= 0)
+    CONSTRAINT chk_insumo_estoque_minimo CHECK (estoque_minimo >= 0),
+    KEY idx_insumo_restaurante (restaurante_id),
+    KEY idx_insumo_restaurante_ativo (restaurante_id, ativo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_insumo_restaurante ON insumo (restaurante_id);
-CREATE INDEX idx_insumo_restaurante_ativo ON insumo (restaurante_id, ativo);
 
 -- -----------------------------------------------------------------------------
 -- 4. LOTE
@@ -97,12 +94,11 @@ CREATE TABLE IF NOT EXISTS lote (
         ON UPDATE CASCADE,
     CONSTRAINT chk_lote_qtd_inicial CHECK (quantidade_inicial > 0),
     CONSTRAINT chk_lote_qtd_disponivel CHECK (quantidade_disponivel >= 0),
-    CONSTRAINT chk_lote_custo_unitario CHECK (custo_unitario >= 0)
+    CONSTRAINT chk_lote_custo_unitario CHECK (custo_unitario >= 0),
+    KEY idx_lote_insumo (insumo_id),
+    KEY idx_lote_validade (data_validade),
+    KEY idx_lote_pvps (insumo_id, data_validade, quantidade_disponivel)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_lote_insumo ON lote (insumo_id);
-CREATE INDEX idx_lote_validade ON lote (data_validade);
-CREATE INDEX idx_lote_pvps ON lote (insumo_id, data_validade, quantidade_disponivel);
 
 -- -----------------------------------------------------------------------------
 -- 5. MOVIMENTACAO
@@ -134,10 +130,9 @@ CREATE TABLE IF NOT EXISTS movimentacao (
     CONSTRAINT chk_movimentacao_quantidade CHECK (quantidade > 0),
     CONSTRAINT chk_movimentacao_motivo_descarte CHECK (
         tipo <> 'DESCARTE' OR CHAR_LENGTH(TRIM(motivo)) > 0
-    )
+    ),
+    KEY idx_movimentacao_restaurante (restaurante_id),
+    KEY idx_movimentacao_lote (lote_id),
+    KEY idx_movimentacao_usuario (usuario_id),
+    KEY idx_movimentacao_data (restaurante_id, data_movimentacao)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_movimentacao_restaurante ON movimentacao (restaurante_id);
-CREATE INDEX idx_movimentacao_lote ON movimentacao (lote_id);
-CREATE INDEX idx_movimentacao_usuario ON movimentacao (usuario_id);
-CREATE INDEX idx_movimentacao_data ON movimentacao (restaurante_id, data_movimentacao);

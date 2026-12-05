@@ -1,9 +1,7 @@
 package com.validachef.dto;
 
-import com.validachef.enums.TipoEstabelecimento;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class CadastroRestauranteDTO {
@@ -12,11 +10,15 @@ public class CadastroRestauranteDTO {
     @Size(max = 120, message = "O nome do restaurante deve ter no máximo 120 caracteres.")
     private String nomeRestaurante;
 
-    @NotNull(message = "Selecione o tipo de operação.")
-    private TipoEstabelecimento tipoEstabelecimento;
+    @Size(max = 18, message = "O CNPJ deve ter no máximo 18 caracteres.")
+    private String cnpj;
 
-    @Size(max = 100, message = "A cidade/UF deve ter no máximo 100 caracteres.")
-    private String cidadeUf;
+    @Size(max = 20, message = "O telefone deve ter no máximo 20 caracteres.")
+    private String telefone;
+
+    @Email(message = "Informe um e-mail comercial válido.")
+    @Size(max = 160, message = "O e-mail comercial deve ter no máximo 160 caracteres.")
+    private String emailRestaurante;
 
     @NotBlank(message = "O nome do responsável é obrigatório.")
     @Size(max = 120, message = "O nome do responsável deve ter no máximo 120 caracteres.")
@@ -42,20 +44,28 @@ public class CadastroRestauranteDTO {
         this.nomeRestaurante = nomeRestaurante;
     }
 
-    public TipoEstabelecimento getTipoEstabelecimento() {
-        return tipoEstabelecimento;
+    public String getCnpj() {
+        return cnpj;
     }
 
-    public void setTipoEstabelecimento(TipoEstabelecimento tipoEstabelecimento) {
-        this.tipoEstabelecimento = tipoEstabelecimento;
+    public void setCnpj(String cnpj) {
+        this.cnpj = cnpj;
     }
 
-    public String getCidadeUf() {
-        return cidadeUf;
+    public String getTelefone() {
+        return telefone;
     }
 
-    public void setCidadeUf(String cidadeUf) {
-        this.cidadeUf = cidadeUf;
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
+    }
+
+    public String getEmailRestaurante() {
+        return emailRestaurante;
+    }
+
+    public void setEmailRestaurante(String emailRestaurante) {
+        this.emailRestaurante = emailRestaurante;
     }
 
     public String getNomeResponsavel() {

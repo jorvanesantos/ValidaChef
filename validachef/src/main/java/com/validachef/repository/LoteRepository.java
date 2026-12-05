@@ -15,18 +15,18 @@ import java.util.Optional;
 public interface LoteRepository extends JpaRepository<Lote, Long> {
 
     @Query("SELECT l FROM Lote l JOIN FETCH l.insumo i " +
-           "WHERE i.restaurante.id = :restauranteId AND l.ativo = true AND l.quantidadeAtual > 0 " +
+           "WHERE i.restaurante.id = :restauranteId AND i.ativo = true AND l.quantidadeDisponivel > 0 " +
            "ORDER BY l.dataValidade ASC, l.dataEntrada ASC")
     List<Lote> findLotesDisponiveisOrdenadosPorValidade(@Param("restauranteId") Long restauranteId);
 
     @Query("SELECT l FROM Lote l JOIN FETCH l.insumo i " +
-           "WHERE i.restaurante.id = :restauranteId AND l.insumo.id = :insumoId AND l.ativo = true AND l.quantidadeAtual > 0 " +
+           "WHERE i.restaurante.id = :restauranteId AND l.insumo.id = :insumoId AND i.ativo = true AND l.quantidadeDisponivel > 0 " +
            "ORDER BY l.dataValidade ASC, l.dataEntrada ASC")
-    List<Lote> findLotesDisponiveisPorInsumoFefo(@Param("restauranteId") Long restauranteId,
-                                                  @Param("insumoId") Long insumoId);
+    List<Lote> findLotesDisponiveisPorInsumoOrdenadosPorValidade(@Param("restauranteId") Long restauranteId,
+                                                                 @Param("insumoId") Long insumoId);
 
     @Query("SELECT l FROM Lote l JOIN FETCH l.insumo i " +
-           "WHERE i.restaurante.id = :restauranteId AND l.ativo = true AND l.quantidadeAtual > 0 AND l.dataValidade <= :dataLimite " +
+           "WHERE i.restaurante.id = :restauranteId AND i.ativo = true AND l.quantidadeDisponivel > 0 AND l.dataValidade <= :dataLimite " +
            "ORDER BY l.dataValidade ASC")
     List<Lote> findLotesComValidadeAte(@Param("restauranteId") Long restauranteId,
                                        @Param("dataLimite") LocalDate dataLimite);
@@ -35,10 +35,15 @@ public interface LoteRepository extends JpaRepository<Lote, Long> {
            "WHERE l.id = :id AND i.restaurante.id = :restauranteId")
     Optional<Lote> findByIdAndRestauranteId(@Param("id") Long id, @Param("restauranteId") Long restauranteId);
 
-    @Query("SELECT SUM(l.quantidadeAtual) FROM Lote l " +
-           "WHERE l.insumo.id = :insumoId AND l.insumo.restaurante.id = :restauranteId AND l.ativo = true")
-    BigDecimal somarEstoqueAtualPorInsumo(@Param("insumoId") Long insumoId,
-                                          @Param("restauranteId") Long restauranteId);
+    @Query("SELECT COALESCE(SUM(l.quantidadeDisponivel), 0) FROM Lote l " +
+           "WHERE l.insumo.id = :insumoId AND l.insumo.restaurante.id = :restauranteId AND l.insumo.ativo = true")
+    BigDecimal somarEstoqueDisponivelPorInsumo(@Param("insumoId") Long insumoId,
+                                               @Param("restauranteId") Long restauranteId);
 
-    boolean existsByCodigoLoteIgnoreCaseAndInsumoId(String codigoLote, Long insumoId);
+    @Query("SELECT l.insumo.id, COALESCE(SUM(l.quantidadeDisponivel), 0) FROM Lote l " +
+           "WHERE l.insumo.restaurante.id = :restauranteId AND l.insumo.ativo = true AND l.quantidadeDisponivel > 0 " +
+           "GROUP BY l.insumo.id")
+    List<Object[]> somarEstoqueDisponivelAgrupadoPorInsumo(@Param("restauranteId") Long restauranteId);
+
+    boolean existsByNumeroLoteIgnoreCaseAndInsumoId(String numeroLote, Long insumoId);
 }

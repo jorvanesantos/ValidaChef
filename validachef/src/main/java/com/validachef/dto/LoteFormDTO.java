@@ -13,9 +13,9 @@ public class LoteFormDTO {
     @NotNull(message = "Selecione o insumo do lote.")
     private Long insumoId;
 
-    @NotBlank(message = "O código do lote é obrigatório.")
-    @Size(max = 60, message = "O código do lote deve ter no máximo 60 caracteres.")
-    private String codigoLote;
+    @NotBlank(message = "O número do lote é obrigatório.")
+    @Size(max = 60, message = "O número do lote deve ter no máximo 60 caracteres.")
+    private String numeroLote;
 
     @Size(max = 120, message = "O nome do fornecedor deve ter no máximo 120 caracteres.")
     private String fornecedor;
@@ -27,14 +27,14 @@ public class LoteFormDTO {
     @DecimalMin(value = "0.001", message = "A quantidade inicial deve ser maior que zero.")
     private BigDecimal quantidadeInicial;
 
+    @DecimalMin(value = "0.00", message = "O custo unitário não pode ser negativo.")
+    private BigDecimal custoUnitario = BigDecimal.ZERO;
+
     @NotNull(message = "A data de entrada é obrigatória.")
     private LocalDate dataEntrada = LocalDate.now();
 
     @NotNull(message = "A data de validade é obrigatória.")
     private LocalDate dataValidade;
-
-    @Size(max = 500, message = "As observações devem ter no máximo 500 caracteres.")
-    private String observacoes;
 
     public Long getInsumoId() {
         return insumoId;
@@ -44,12 +44,12 @@ public class LoteFormDTO {
         this.insumoId = insumoId;
     }
 
-    public String getCodigoLote() {
-        return codigoLote;
+    public String getNumeroLote() {
+        return numeroLote;
     }
 
-    public void setCodigoLote(String codigoLote) {
-        this.codigoLote = codigoLote;
+    public void setNumeroLote(String numeroLote) {
+        this.numeroLote = numeroLote;
     }
 
     public String getFornecedor() {
@@ -76,6 +76,14 @@ public class LoteFormDTO {
         this.quantidadeInicial = quantidadeInicial;
     }
 
+    public BigDecimal getCustoUnitario() {
+        return custoUnitario;
+    }
+
+    public void setCustoUnitario(BigDecimal custoUnitario) {
+        this.custoUnitario = custoUnitario;
+    }
+
     public LocalDate getDataEntrada() {
         return dataEntrada;
     }
@@ -90,13 +98,5 @@ public class LoteFormDTO {
 
     public void setDataValidade(LocalDate dataValidade) {
         this.dataValidade = dataValidade;
-    }
-
-    public String getObservacoes() {
-        return observacoes;
-    }
-
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
     }
 }

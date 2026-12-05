@@ -19,8 +19,8 @@
             </p>
             <ul class="auth-checklist">
                 <li>Cadastro de insumos com categoria e estoque mínimo</li>
-                <li>Registro de lotes com fornecedor e local de guarda</li>
-                <li>Histórico completo de entradas, consumos e descartes</li>
+                <li>Registro de lotes com custo, fornecedor e local de guarda</li>
+                <li>Histórico auditável de entradas, saídas, descartes e ajustes</li>
             </ul>
         </div>
         <div class="auth-showcase-footer">
@@ -48,20 +48,21 @@
                     </div>
 
                     <div class="form-field">
-                        <label for="tipoEstabelecimento" class="form-label">Tipo de operação</label>
-                        <select id="tipoEstabelecimento" th:field="*{tipoEstabelecimento}" class="form-control">
-                            <option value="">Selecione...</option>
-                            <option th:each="tipo : ${tiposEstabelecimento}"
-                                    th:value="${tipo}"
-                                    th:text="${tipo.descricao}">Tipo</option>
-                        </select>
-                        <span class="field-error" th:if="${#fields.hasErrors('tipoEstabelecimento')}" th:errors="*{tipoEstabelecimento}">Erro</span>
+                        <label for="cnpj" class="form-label">CNPJ (opcional)</label>
+                        <input id="cnpj" type="text" th:field="*{cnpj}" class="form-control mono" placeholder="00.000.000/0001-00">
+                        <span class="field-error" th:if="${#fields.hasErrors('cnpj')}" th:errors="*{cnpj}">Erro</span>
                     </div>
 
                     <div class="form-field">
-                        <label for="cidadeUf" class="form-label">Cidade / UF (opcional)</label>
-                        <input id="cidadeUf" type="text" th:field="*{cidadeUf}" class="form-control" placeholder="Ex.: São Paulo / SP">
-                        <span class="field-error" th:if="${#fields.hasErrors('cidadeUf')}" th:errors="*{cidadeUf}">Erro</span>
+                        <label for="telefone" class="form-label">Telefone (opcional)</label>
+                        <input id="telefone" type="text" th:field="*{telefone}" class="form-control" placeholder="(11) 99999-9999">
+                        <span class="field-error" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}">Erro</span>
+                    </div>
+
+                    <div class="form-field full">
+                        <label for="emailRestaurante" class="form-label">E-mail comercial (opcional)</label>
+                        <input id="emailRestaurante" type="email" th:field="*{emailRestaurante}" class="form-control" placeholder="comercial@restaurante.com">
+                        <span class="field-error" th:if="${#fields.hasErrors('emailRestaurante')}" th:errors="*{emailRestaurante}">Erro</span>
                     </div>
 
                     <div class="form-section-title">Acesso do responsável</div>

@@ -37,24 +37,33 @@ public class CadastroRestauranteService {
             throw new RegraNegocioException("A confirmação de senha não confere.");
         }
 
+        String cnpjNormalizado = normalizarOpcional(dto.getCnpj());
+        if (cnpjNormalizado != null && restauranteRepository.existsByCnpj(cnpjNormalizado)) {
+            throw new RegraNegocioException("Já existe um restaurante cadastrado com este CNPJ.");
+        }
+
         Restaurante restaurante = new Restaurante();
         restaurante.setNome(dto.getNomeRestaurante().trim());
-        restaurante.setTipoEstabelecimento(dto.getTipoEstabelecimento());
-        restaurante.setCidadeUf(dto.getCidadeUf() != null && !dto.getCidadeUf().isBlank()
-                ? dto.getCidadeUf().trim()
-                : null);
+        restaurante.setCnpj(cnpjNormalizado);
+        restaurante.setTelefone(normalizarOpcional(dto.getTelefone()));
+        String emailComercial = normalizarOpcional(dto.getEmailRestaurante());
+        restaurante.setEmail(emailComercial != null ? emailComercial.toLowerCase() : null);
         restaurante.setAtivo(true);
 
         Restaurante restauranteSalvo = restauranteRepository.save(restaurante);
 
         Usuario usuario = new Usuario();
+        usuario.setRestaurante(restauranteSalvo);
         usuario.setNome(dto.getNomeResponsavel().trim());
         usuario.setEmail(emailNormalizado);
-        usuario.setSenhaHash(passwordEncoder.encode(dto.getSenha()));
-        usuario.setPerfil(PerfilUsuario.ADMIN_RESTAURANTE);
-        usuario.setRestaurante(restauranteSalvo);
+        usuario.setSenha(passwordEncoder.encode(dto.getSenha()));
+        usuario.setPerfil(PerfilUsuario.ADMIN);
         usuario.setAtivo(true);
 
         return usuarioRepository.save(usuario);
+    }
+
+    private String normalizarOpcional(String valor) {
+        return valor != null && !valor.isBlank() ? valor.trim() : null;
     }
 }

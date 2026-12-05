@@ -1,7 +1,6 @@
 package com.validachef.controller;
 
 import com.validachef.dto.CadastroRestauranteDTO;
-import com.validachef.enums.TipoEstabelecimento;
 import com.validachef.service.CadastroRestauranteService;
 import com.validachef.service.RegraNegocioException;
 import com.validachef.service.UsuarioAutenticadoService;
@@ -51,7 +50,6 @@ public class AuthController {
         if (!model.containsAttribute("cadastroForm")) {
             model.addAttribute("cadastroForm", new CadastroRestauranteDTO());
         }
-        model.addAttribute("tiposEstabelecimento", TipoEstabelecimento.values());
         return "auth/cadastro";
     }
 
@@ -68,7 +66,6 @@ public class AuthController {
         }
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("tiposEstabelecimento", TipoEstabelecimento.values());
             return "auth/cadastro";
         }
 
@@ -79,7 +76,6 @@ public class AuthController {
             return "redirect:/login";
         } catch (RegraNegocioException ex) {
             model.addAttribute("erro", ex.getMessage());
-            model.addAttribute("tiposEstabelecimento", TipoEstabelecimento.values());
             return "auth/cadastro";
         }
     }

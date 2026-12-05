@@ -10,12 +10,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -23,13 +21,18 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
 @Table(
-    name = "lotes",
-    uniqueConstraints = @UniqueConstraint(name = "uk_lote_codigo_insumo", columnNames = {"codigo_lote", "insumo_id"}),
-    indexes = @Index(name = "idx_lote_validade", columnList = "data_validade")
+    name = "lote",
+    indexes = {
+        @Index(name = "idx_lote_insumo", columnList = "insumo_id"),
+        @Index(name = "idx_lote_validade", columnList = "data_validade"),
+        @Index(name = "idx_lote_pvps", columnList = "insumo_id, data_validade, quantidade_disponivel")
+    }
 )
 public class Lote {
 
@@ -37,33 +40,29 @@ public class Lote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "O código do lote é obrigatório.")
-    @Size(max = 60, message = "O código do lote deve ter no máximo 60 caracteres.")
-    @Column(name = "codigo_lote", nullable = false, length = 60)
-    private String codigoLote;
-
     @NotNull(message = "O insumo do lote é obrigatório.")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "insumo_id", nullable = false)
     private Insumo insumo;
 
-    @Size(max = 120, message = "O nome do fornecedor deve ter no máximo 120 caracteres.")
-    @Column(length = 120)
-    private String fornecedor;
-
-    @Size(max = 100, message = "O local de armazenamento deve ter no máximo 100 caracteres.")
-    @Column(name = "local_armazenamento", length = 100)
-    private String localArmazenamento;
+    @Size(max = 60, message = "O número do lote deve ter no máximo 60 caracteres.")
+    @Column(name = "numero_lote", length = 60)
+    private String numeroLote;
 
     @NotNull(message = "A quantidade inicial é obrigatória.")
     @DecimalMin(value = "0.001", message = "A quantidade inicial deve ser maior que zero.")
     @Column(name = "quantidade_inicial", nullable = false, precision = 12, scale = 3)
     private BigDecimal quantidadeInicial;
 
-    @NotNull(message = "A quantidade atual é obrigatória.")
-    @DecimalMin(value = "0.000", message = "A quantidade atual não pode ser negativa.")
-    @Column(name = "quantidade_atual", nullable = false, precision = 12, scale = 3)
-    private BigDecimal quantidadeAtual;
+    @NotNull(message = "A quantidade disponível é obrigatória.")
+    @DecimalMin(value = "0.000", message = "A quantidade disponível não pode ser negativa.")
+    @Column(name = "quantidade_disponivel", nullable = false, precision = 12, scale = 3)
+    private BigDecimal quantidadeDisponivel;
+
+    @NotNull(message = "O custo unitário é obrigatório.")
+    @DecimalMin(value = "0.00", message = "O custo unitário não pode ser negativo.")
+    @Column(name = "custo_unitario", nullable = false, precision = 12, scale = 2)
+    private BigDecimal custoUnitario = BigDecimal.ZERO;
 
     @NotNull(message = "A data de entrada é obrigatória.")
     @Column(name = "data_entrada", nullable = false)
@@ -73,38 +72,37 @@ public class Lote {
     @Column(name = "data_validade", nullable = false)
     private LocalDate dataValidade;
 
-    @Size(max = 500, message = "As observações devem ter no máximo 500 caracteres.")
-    @Column(length = 500)
-    private String observacoes;
+    @Size(max = 120, message = "O nome do fornecedor deve ter no máximo 120 caracteres.")
+    @Column(length = 120)
+    private String fornecedor;
 
-    @Column(nullable = false)
-    private boolean ativo = true;
+    @Size(max = 100, message = "O local de armazenamento deve ter no máximo 100 caracteres.")
+    @Column(name = "local_armazenamento", length = 100)
+    private String localArmazenamento;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
+    @Column(name = "data_criacao", nullable = false, updatable = false)
+    private LocalDateTime dataCriacao;
 
-    @Column(name = "atualizado_em", nullable = false)
-    private LocalDateTime atualizadoEm;
+    @OneToMany(mappedBy = "lote", fetch = FetchType.LAZY)
+    private List<Movimentacao> movimentacoes = new ArrayList<>();
 
     public Lote() {
     }
 
     @PrePersist
     protected void aoCriar() {
-        LocalDateTime agora = LocalDateTime.now();
-        this.criadoEm = agora;
-        this.atualizadoEm = agora;
+        if (this.dataCriacao == null) {
+            this.dataCriacao = LocalDateTime.now();
+        }
         if (this.dataEntrada == null) {
             this.dataEntrada = LocalDate.now();
         }
-        if (this.quantidadeAtual == null && this.quantidadeInicial != null) {
-            this.quantidadeAtual = this.quantidadeInicial;
+        if (this.quantidadeDisponivel == null && this.quantidadeInicial != null) {
+            this.quantidadeDisponivel = this.quantidadeInicial;
         }
-    }
-
-    @PreUpdate
-    protected void aoAtualizar() {
-        this.atualizadoEm = LocalDateTime.now();
+        if (this.custoUnitario == null) {
+            this.custoUnitario = BigDecimal.ZERO;
+        }
     }
 
     public long calcularDiasParaVencimento(LocalDate dataReferencia) {
@@ -113,7 +111,7 @@ public class Lote {
     }
 
     public StatusValidade calcularStatusValidade(LocalDate dataReferencia, int diasAlerta) {
-        if (this.quantidadeAtual == null || this.quantidadeAtual.compareTo(BigDecimal.ZERO) <= 0) {
+        if (this.quantidadeDisponivel == null || this.quantidadeDisponivel.compareTo(BigDecimal.ZERO) <= 0) {
             return StatusValidade.ESGOTADO;
         }
         long diasRestantes = calcularDiasParaVencimento(dataReferencia);
@@ -137,14 +135,6 @@ public class Lote {
         this.id = id;
     }
 
-    public String getCodigoLote() {
-        return codigoLote;
-    }
-
-    public void setCodigoLote(String codigoLote) {
-        this.codigoLote = codigoLote;
-    }
-
     public Insumo getInsumo() {
         return insumo;
     }
@@ -153,20 +143,12 @@ public class Lote {
         this.insumo = insumo;
     }
 
-    public String getFornecedor() {
-        return fornecedor;
+    public String getNumeroLote() {
+        return numeroLote;
     }
 
-    public void setFornecedor(String fornecedor) {
-        this.fornecedor = fornecedor;
-    }
-
-    public String getLocalArmazenamento() {
-        return localArmazenamento;
-    }
-
-    public void setLocalArmazenamento(String localArmazenamento) {
-        this.localArmazenamento = localArmazenamento;
+    public void setNumeroLote(String numeroLote) {
+        this.numeroLote = numeroLote;
     }
 
     public BigDecimal getQuantidadeInicial() {
@@ -177,12 +159,20 @@ public class Lote {
         this.quantidadeInicial = quantidadeInicial;
     }
 
-    public BigDecimal getQuantidadeAtual() {
-        return quantidadeAtual;
+    public BigDecimal getQuantidadeDisponivel() {
+        return quantidadeDisponivel;
     }
 
-    public void setQuantidadeAtual(BigDecimal quantidadeAtual) {
-        this.quantidadeAtual = quantidadeAtual;
+    public void setQuantidadeDisponivel(BigDecimal quantidadeDisponivel) {
+        this.quantidadeDisponivel = quantidadeDisponivel;
+    }
+
+    public BigDecimal getCustoUnitario() {
+        return custoUnitario;
+    }
+
+    public void setCustoUnitario(BigDecimal custoUnitario) {
+        this.custoUnitario = custoUnitario;
     }
 
     public LocalDate getDataEntrada() {
@@ -201,28 +191,36 @@ public class Lote {
         this.dataValidade = dataValidade;
     }
 
-    public String getObservacoes() {
-        return observacoes;
+    public String getFornecedor() {
+        return fornecedor;
     }
 
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
+    public void setFornecedor(String fornecedor) {
+        this.fornecedor = fornecedor;
     }
 
-    public boolean isAtivo() {
-        return ativo;
+    public String getLocalArmazenamento() {
+        return localArmazenamento;
     }
 
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
+    public void setLocalArmazenamento(String localArmazenamento) {
+        this.localArmazenamento = localArmazenamento;
     }
 
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
+    public LocalDateTime getDataCriacao() {
+        return dataCriacao;
     }
 
-    public LocalDateTime getAtualizadoEm() {
-        return atualizadoEm;
+    public void setDataCriacao(LocalDateTime dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
+
+    public List<Movimentacao> getMovimentacoes() {
+        return movimentacoes;
+    }
+
+    public void setMovimentacoes(List<Movimentacao> movimentacoes) {
+        this.movimentacoes = movimentacoes;
     }
 
     @Override

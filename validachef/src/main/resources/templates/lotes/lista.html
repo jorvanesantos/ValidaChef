@@ -16,7 +16,7 @@
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Lotes em estoque</h1>
-                    <p class="page-subtitle">Lotes ativos com saldo, ordenados da validade mais próxima para a mais distante.</p>
+                    <p class="page-subtitle">Lotes com saldo disponível, ordenados da validade mais próxima para a mais distante.</p>
                 </div>
             </div>
 
@@ -47,10 +47,10 @@
                     <table id="tabela-lotes" class="data-table">
                         <thead>
                         <tr>
-                            <th>Código do lote</th>
+                            <th>Número do lote</th>
                             <th>Insumo</th>
                             <th>Fornecedor / Local</th>
-                            <th class="text-right">Saldo atual</th>
+                            <th class="text-right">Saldo disponível</th>
                             <th>Entrada</th>
                             <th>Validade</th>
                             <th>Situação</th>
@@ -60,18 +60,25 @@
                         <tbody>
                         <tr th:each="item : ${lotes}"
                             th:attr="data-status=${item.statusValidade.name()},
-                                     data-search-text=${item.lote.codigoLote + ' ' + item.lote.insumo.nome + ' ' + (item.lote.fornecedor != null ? item.lote.fornecedor : '') + ' ' + (item.lote.localArmazenamento != null ? item.lote.localArmazenamento : '')}">
-                            <td class="mono" th:text="${item.lote.codigoLote}">LOTE-01</td>
+                                     data-search-text=${(item.lote.numeroLote != null ? item.lote.numeroLote : '') + ' ' + item.lote.insumo.nome + ' ' + (item.lote.fornecedor != null ? item.lote.fornecedor : '') + ' ' + (item.lote.localArmazenamento != null ? item.lote.localArmazenamento : '')}">
+                            <td class="mono" th:text="${item.lote.numeroLote != null ? item.lote.numeroLote : '#' + item.lote.id}">LOTE-01</td>
                             <td>
                                 <div th:text="${item.lote.insumo.nome}">Insumo</div>
-                                <div class="meta-inline" th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
+                                <div class="meta-inline"
+                                     th:if="${item.lote.insumo.categoria != null}"
+                                     th:text="${item.lote.insumo.categoria.descricao}">Categoria</div>
                             </td>
                             <td>
                                 <div th:text="${item.lote.fornecedor != null ? item.lote.fornecedor : 'Fornecedor não informado'}">Fornecedor</div>
                                 <div class="meta-inline" th:text="${item.lote.localArmazenamento != null ? item.lote.localArmazenamento : 'Local não informado'}">Local</div>
                             </td>
-                            <td class="text-right num"
-                                th:text="${#numbers.formatDecimal(item.lote.quantidadeAtual, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</td>
+                            <td class="text-right">
+                                <div class="num"
+                                     th:text="${#numbers.formatDecimal(item.lote.quantidadeDisponivel, 1, 'POINT', 3, 'COMMA')} + ' ' + ${item.lote.insumo.unidadeMedida.sigla}">0,000 kg</div>
+                                <div class="meta-inline num"
+                                     th:if="${item.lote.custoUnitario != null and item.lote.custoUnitario > 0}"
+                                     th:text="'R$ ' + ${#numbers.formatDecimal(item.lote.custoUnitario, 1, 'POINT', 2, 'COMMA')} + '/' + ${item.lote.insumo.unidadeMedida.sigla}">R$ 0,00</div>
+                            </td>
                             <td class="mono" th:text="${#temporals.format(item.lote.dataEntrada, 'dd/MM/yyyy')}">01/01/2026</td>
                             <td>
                                 <div class="mono" th:text="${#temporals.format(item.lote.dataValidade, 'dd/MM/yyyy')}">10/01/2026</div>
@@ -88,6 +95,13 @@
                                           method="post"
                                           data-confirm-title="Descartar saldo do lote"
                                           data-confirm-message="Confirma o descarte integral do saldo restante deste lote por vencimento ou perda?">
+                                        <input type="text"
+                                               name="motivo"
+                                               class="form-control discard-reason"
+                                               maxlength="255"
+                                               placeholder="Motivo do descarte"
+                                               aria-label="Motivo do descarte"
+                                               required>
                                         <input type="hidden" name="retorno" value="/lotes">
                                         <button type="submit" class="btn btn-danger-ghost">Descartar</button>
                                     </form>

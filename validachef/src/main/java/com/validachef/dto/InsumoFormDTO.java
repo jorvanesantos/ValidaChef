@@ -27,8 +27,8 @@ public class InsumoFormDTO {
     @DecimalMin(value = "0.000", message = "O estoque mínimo não pode ser negativo.")
     private BigDecimal estoqueMinimo = BigDecimal.ZERO;
 
-    @Size(max = 500, message = "As observações devem ter no máximo 500 caracteres.")
-    private String observacoes;
+    @Size(max = 1000, message = "A descrição deve ter no máximo 1000 caracteres.")
+    private String descricao;
 
     public Long getId() {
         return id;
@@ -70,11 +70,11 @@ public class InsumoFormDTO {
         this.estoqueMinimo = estoqueMinimo;
     }
 
-    public String getObservacoes() {
-        return observacoes;
+    public String getDescricao() {
+        return descricao;
     }
 
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 }
