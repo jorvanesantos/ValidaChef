@@ -2,6 +2,8 @@ package com.validachef.dto;
 
 import com.validachef.enums.CategoriaInsumo;
 import com.validachef.enums.UnidadeMedida;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,6 +31,35 @@ public class InsumoFormDTO {
 
     @Size(max = 1000, message = "A descrição deve ter no máximo 1000 caracteres.")
     private String descricao;
+
+    private boolean registrarLoteInicial;
+
+    @Valid
+    private LoteInicialFormDTO loteInicial = new LoteInicialFormDTO();
+
+    @AssertTrue(message = "Informe número do lote, quantidade, data de entrada e data de validade para registrar o estoque inicial.")
+    public boolean isLoteInicialCompleto() {
+        return !registrarLoteInicial || (id == null && loteInicial != null
+                && loteInicial.getNumeroLote() != null && !loteInicial.getNumeroLote().isBlank()
+                && loteInicial.getQuantidadeInicial() != null
+                && loteInicial.getDataEntrada() != null && loteInicial.getDataValidade() != null);
+    }
+
+    public boolean isRegistrarLoteInicial() {
+        return registrarLoteInicial;
+    }
+
+    public void setRegistrarLoteInicial(boolean registrarLoteInicial) {
+        this.registrarLoteInicial = registrarLoteInicial;
+    }
+
+    public LoteInicialFormDTO getLoteInicial() {
+        return loteInicial;
+    }
+
+    public void setLoteInicial(LoteInicialFormDTO loteInicial) {
+        this.loteInicial = loteInicial;
+    }
 
     public Long getId() {
         return id;

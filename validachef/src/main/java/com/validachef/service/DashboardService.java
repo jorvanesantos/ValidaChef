@@ -32,13 +32,19 @@ public class DashboardService {
                 .filter(ResumoEstoqueInsumoDTO::isAbaixoDoMinimo)
                 .toList();
 
-        List<LoteValidadeResumoDTO> lotesEmAlerta = loteService.listarLotesEmAlertaOuVencidos();
-        long lotesVencidosCount = lotesEmAlerta.stream()
+        List<LoteValidadeResumoDTO> lotesDisponiveis = loteService.listarLotesDisponiveis();
+        List<LoteValidadeResumoDTO> lotesEmAlerta = lotesDisponiveis.stream()
+                .filter(item -> item.getStatusValidade() != StatusValidade.DENTRO_DO_PRAZO)
+                .toList();
+        long lotesVencidosCount = lotesDisponiveis.stream()
                 .filter(item -> item.getStatusValidade() == StatusValidade.VENCIDO)
                 .count();
-        long lotesProximosCount = lotesEmAlerta.stream()
+        long lotesProximosCount = lotesDisponiveis.stream()
                 .filter(item -> item.getStatusValidade() == StatusValidade.VENCE_HOJE
                         || item.getStatusValidade() == StatusValidade.PROXIMO_DO_VENCIMENTO)
+                .count();
+        long lotesNoPrazoCount = lotesDisponiveis.stream()
+                .filter(item -> item.getStatusValidade() == StatusValidade.DENTRO_DO_PRAZO)
                 .count();
 
         List<Movimentacao> movimentacoesRecentes = movimentacaoService.listarRecentes(6);
@@ -48,6 +54,8 @@ public class DashboardService {
                 insumosAbaixoMinimo.size(),
                 lotesVencidosCount,
                 lotesProximosCount,
+                lotesNoPrazoCount,
+                lotesDisponiveis,
                 lotesEmAlerta,
                 insumosAbaixoMinimo,
                 movimentacoesRecentes

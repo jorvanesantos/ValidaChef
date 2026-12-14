@@ -77,6 +77,50 @@
     });
   });
 
+  const dashboardValidade = document.querySelector("[data-validade-dashboard]");
+  if (dashboardValidade) {
+    const botoes = dashboardValidade.querySelectorAll("[data-validade-filtro]");
+    const tabela = dashboardValidade.querySelector("#tabela-validade-dashboard");
+    const resultado = dashboardValidade.querySelector("[data-validade-resultado]");
+
+    botoes.forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        const filtro = botao.getAttribute("data-validade-filtro");
+        let visiveis = 0;
+        if (tabela) {
+          tabela.querySelectorAll("[data-validade-status]").forEach(function (linha) {
+            const status = linha.getAttribute("data-validade-status");
+            const mostrar = filtro === "TODOS" || filtro === status
+              || (filtro === "PROXIMOS" && (status === "VENCE_HOJE" || status === "PROXIMO_DO_VENCIMENTO"));
+            linha.hidden = !mostrar;
+            if (mostrar) visiveis += 1;
+          });
+        }
+        botoes.forEach(function (item) {
+          item.setAttribute("aria-pressed", String(item === botao));
+        });
+        if (resultado) {
+          resultado.textContent = visiveis === 1 ? "1 lote encontrado." : visiveis + " lotes encontrados.";
+        }
+      });
+    });
+  }
+
+  document.querySelectorAll("[data-lote-inicial]").forEach(function (secao) {
+    const opcao = secao.querySelector("[data-lote-inicial-opcao]");
+    const campos = secao.querySelector("[data-lote-inicial-campos]");
+    if (!opcao || !campos) return;
+
+    function atualizarCampos() {
+      campos.querySelectorAll("input").forEach(function (campo) {
+        campo.disabled = !opcao.checked;
+      });
+    }
+
+    opcao.addEventListener("change", atualizarCampos);
+    atualizarCampos();
+  });
+
   // 3. Abas da página de movimentações (Saída por validade vs Movimentação por lote)
   const tabTriggers = document.querySelectorAll("[data-tab-target]");
   if (tabTriggers.length > 0) {

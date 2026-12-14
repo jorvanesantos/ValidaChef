@@ -1,6 +1,7 @@
 package com.validachef.enums;
 
 public enum PerfilUsuario {
+    ADMIN_GERAL("Administrador geral"),
     ADMIN("Administrador"),
     FUNCIONARIO("Funcionário");
 

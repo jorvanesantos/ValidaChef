@@ -42,6 +42,22 @@ public class AuthController {
         return "auth/login";
     }
 
+    @GetMapping("/esqueci-senha")
+    public String exibirEsqueciSenha(Model model) {
+        if (usuarioAutenticadoService.getUsuarioAtualOpcional().isPresent()) {
+            return "redirect:/dashboard";
+        }
+        return "auth/esqueci-senha";
+    }
+
+    @PostMapping("/esqueci-senha")
+    public String redefinirSenhaEsquecida(@RequestParam("email") String email,
+                                          RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("sucesso",
+                "Esta é uma demonstração. Nenhuma senha foi alterada.");
+        return "redirect:/login";
+    }
+
     @GetMapping("/cadastro")
     public String exibirCadastro(Model model) {
         if (usuarioAutenticadoService.getUsuarioAtualOpcional().isPresent()) {

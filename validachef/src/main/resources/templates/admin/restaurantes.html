@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administração geral')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Administração geral', null, null)}"></header>
+        <main class="content-wrapper">
+            <div th:replace="~{fragments/layout :: mensagens}"></div>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Restaurantes</h1>
+                    <p class="page-subtitle">Selecione um restaurante para acessar seus dados.</p>
+                </div>
+            </div>
+            <section class="panel">
+                <div th:if="${#lists.isEmpty(restaurantes)}" class="empty-state">Nenhum restaurante cadastrado.</div>
+                <div th:unless="${#lists.isEmpty(restaurantes)}" class="table-scroll">
+                    <table class="data-table">
+                        <thead><tr><th>Restaurante</th><th>Situação</th><th>Ação</th></tr></thead>
+                        <tbody>
+                        <tr th:each="restaurante : ${restaurantes}">
+                            <td th:text="${restaurante.nome}">Restaurante</td>
+                            <td th:text="${restaurante.ativo ? 'Ativo' : 'Inativo'}">Ativo</td>
+                            <td>
+                                <form th:if="${restaurante.ativo}"
+                                      th:action="@{/admin/restaurantes/{id}/selecionar(id=${restaurante.id})}" method="post">
+                                    <button type="submit" class="btn btn-secondary">Acessar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: rodape-scripts}"></div>
+</body>
+</html>

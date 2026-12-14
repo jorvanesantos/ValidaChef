@@ -127,7 +127,7 @@ Representa o catálogo base de produtos e ingredientes gerenciados por cada rest
 | `data_criacao` | `DATETIME` | Não | `DEFAULT CURRENT_TIMESTAMP` | Data e hora de criação |
 | `data_atualizacao` | `DATETIME` | Não | `DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | Última atualização cadastral |
 
-> **Observação de modelagem:** o saldo total em estoque de um insumo **não** é armazenado diretamente nesta tabela; ele é obtido pela soma de `quantidade_disponivel` dos seus lotes válidos, evitando inconsistências por duplicidade de dado calculado.
+> **Observação de modelagem:** o saldo total de um insumo é obtido pela soma de `quantidade_disponivel` dos seus lotes, inclusive lotes vencidos ainda não descartados. Para consumo por validade, apenas lotes não vencidos são considerados.
 
 ---
 
@@ -151,7 +151,7 @@ Representa cada entrada ou compra específica de um insumo, mantendo validade, c
 ---
 
 ### 2.5 `movimentacao`
-Registra de forma imutável o histórico completo de entradas, saídas, descartes e ajustes de estoque.
+Registra o histórico de entradas, saídas, descartes e ajustes de estoque. A interface da aplicação não oferece edição ou exclusão dessas movimentações; o banco não impede alterações diretas por um administrador.
 
 | Coluna | Tipo | Nulo | Restrições / Padrão | Descrição |
 | :--- | :--- | :--- | :--- | :--- |
@@ -188,6 +188,6 @@ Registra de forma imutável o histórico completo de entradas, saídas, descarte
 ## 4. Isolamento por Restaurante e Regras Futuras
 
 1. **Isolamento Multi-Restaurante:** todas as consultas e comandos em `insumo`, `lote` (via `insumo.restaurante_id`) e `movimentacao` (`restaurante_id`) devem filtrar obrigatoriamente pelo `restaurante_id` do usuário autenticado na camada de serviço/repositório. Em `movimentacao`, a aplicação deve validar que `movimentacao.restaurante_id` corresponde exatamente ao restaurante do `lote` e do `usuario`.
-2. **Suporte a PVPS/FEFO:** o índice composto `idx_lote_pvps (insumo_id, data_validade, quantidade_disponivel)` permite localizar instantaneamente os lotes com saldo (`quantidade_disponivel > 0`), não vencidos (`data_validade >= CURRENT_DATE`), ordenados pela menor `data_validade` primeiro.
-3. **Valor Financeiro em Risco e Estoque Mínimo:** lotes próximos do vencimento ou vencidos têm seu valor em risco obtido diretamente por `quantidade_disponivel * custo_unitario`, e a comparação com `insumo.estoque_minimo` é calculada somando os saldos válidos dos lotes ativos.
-4. **Alinhamento com as Entidades JPA:** as entidades em `src/main/java/com/validachef/entity/` (`Restaurante`, `Usuario`, `Insumo`, `Lote` e `Movimentacao`) estão 100% alinhadas a este esquema oficial (`restaurante`, `usuario`, `insumo`, `lote` e `movimentacao`) definido em `database/01_criacao_banco.sql`.
+2. **Suporte a PVPS/FEFO:** o índice composto `idx_lote_pvps (insumo_id, data_validade, quantidade_disponivel)` auxilia consultas de lotes; a aplicação ordena por validade e entrada e exclui lotes vencidos da saída automática.
+3. **Estoque mínimo:** a comparação com `insumo.estoque_minimo` usa a soma dos saldos disponíveis dos lotes do insumo, inclusive vencidos não descartados.
+4. **Entidades JPA:** as classes `Restaurante`, `Usuario`, `Insumo`, `Lote` e `Movimentacao` correspondem às cinco tabelas principais definidas em `database/01_criacao_banco.sql`. O Hibernate valida o esquema ao iniciar, sem alterá-lo.

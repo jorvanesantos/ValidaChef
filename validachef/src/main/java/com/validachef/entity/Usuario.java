@@ -40,9 +40,8 @@ public class Usuario implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "O restaurante do usuário é obrigatório.")
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "restaurante_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "restaurante_id")
     private Restaurante restaurante;
 
     @NotBlank(message = "O nome do responsável é obrigatório.")
@@ -113,7 +112,7 @@ public class Usuario implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return ativo && restaurante != null && restaurante.isAtivo();
+        return ativo && (perfil == PerfilUsuario.ADMIN_GERAL || (restaurante != null && restaurante.isAtivo()));
     }
 
     public Long getId() {

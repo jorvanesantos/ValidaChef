@@ -66,6 +66,38 @@
                         </div>
                     </div>
 
+                    <fieldset th:if="${!edicao}" class="lote-inicial" data-lote-inicial>
+                        <legend>Lote inicial (opcional)</legend>
+                        <p class="panel-subtitle">A validade é registrada por lote. Marque esta opção para adicionar estoque agora.</p>
+                        <label class="lote-inicial-opcao">
+                            <input type="checkbox" th:field="*{registrarLoteInicial}" data-lote-inicial-opcao>
+                            Registrar lote inicial com data de validade
+                        </label>
+                        <span class="field-error" th:if="${#fields.hasErrors('loteInicialCompleto')}" th:errors="*{loteInicialCompleto}">Erro</span>
+                        <div class="form-grid" data-lote-inicial-campos>
+                            <div class="form-field">
+                                <label for="loteInicialNumero" class="form-label">Número do lote</label>
+                                <input id="loteInicialNumero" type="text" th:field="*{loteInicial.numeroLote}" class="form-control mono">
+                                <span class="field-error" th:if="${#fields.hasErrors('loteInicial.numeroLote')}" th:errors="*{loteInicial.numeroLote}">Erro</span>
+                            </div>
+                            <div class="form-field">
+                                <label for="loteInicialQuantidade" class="form-label">Quantidade inicial</label>
+                                <input id="loteInicialQuantidade" type="number" step="0.001" min="0.001" th:field="*{loteInicial.quantidadeInicial}" class="form-control num">
+                                <span class="field-error" th:if="${#fields.hasErrors('loteInicial.quantidadeInicial')}" th:errors="*{loteInicial.quantidadeInicial}">Erro</span>
+                            </div>
+                            <div class="form-field">
+                                <label for="loteInicialEntrada" class="form-label">Data de entrada</label>
+                                <input id="loteInicialEntrada" type="date" th:field="*{loteInicial.dataEntrada}" class="form-control mono">
+                                <span class="field-error" th:if="${#fields.hasErrors('loteInicial.dataEntrada')}" th:errors="*{loteInicial.dataEntrada}">Erro</span>
+                            </div>
+                            <div class="form-field">
+                                <label for="loteInicialValidade" class="form-label">Data de validade</label>
+                                <input id="loteInicialValidade" type="date" th:field="*{loteInicial.dataValidade}" class="form-control mono">
+                                <span class="field-error" th:if="${#fields.hasErrors('loteInicial.dataValidade')}" th:errors="*{loteInicial.dataValidade}">Erro</span>
+                            </div>
+                        </div>
+                    </fieldset>
+
                     <div class="form-actions">
                         <a th:href="@{/insumos}" class="btn btn-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-primary" th:text="${edicao} ? 'Salvar alterações' : 'Cadastrar insumo'">Salvar</button>

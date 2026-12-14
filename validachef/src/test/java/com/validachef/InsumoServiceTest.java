@@ -1,6 +1,7 @@
 package com.validachef;
 
 import com.validachef.dto.InsumoFormDTO;
+import com.validachef.dto.LoteFormDTO;
 import com.validachef.dto.ResumoEstoqueInsumoDTO;
 import com.validachef.entity.Insumo;
 import com.validachef.entity.Restaurante;
@@ -9,23 +10,31 @@ import com.validachef.enums.UnidadeMedida;
 import com.validachef.repository.InsumoRepository;
 import com.validachef.repository.LoteRepository;
 import com.validachef.service.InsumoService;
+import com.validachef.service.CadastroInsumoService;
+import com.validachef.service.LoteService;
+import com.validachef.service.RegraNegocioException;
 import com.validachef.service.UsuarioAutenticadoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class InsumoServiceTest {
@@ -111,5 +120,58 @@ class InsumoServiceTest {
         assertEquals(15L, salvo.getId());
         assertTrue(salvo.isAtivo());
         assertEquals(CategoriaInsumo.LATICINIO, salvo.getCategoria());
+    }
+
+    @Test
+    void deveRegistrarLoteInicialComValidadeDoFormulario() {
+        InsumoService insumoService = mock(InsumoService.class);
+        LoteService loteService = mock(LoteService.class);
+        InsumoFormDTO dto = new InsumoFormDTO();
+        dto.setRegistrarLoteInicial(true);
+        dto.getLoteInicial().setNumeroLote("L-01");
+        dto.getLoteInicial().setQuantidadeInicial(new BigDecimal("5.000"));
+        dto.getLoteInicial().setDataEntrada(LocalDate.of(2026, 12, 1));
+        dto.getLoteInicial().setDataValidade(LocalDate.of(2026, 12, 20));
+        Insumo insumo = new Insumo();
+        insumo.setId(42L);
+        when(insumoService.salvar(dto)).thenReturn(insumo);
+
+        new CadastroInsumoService(insumoService, loteService).salvar(dto);
+
+        ArgumentCaptor<LoteFormDTO> captor = ArgumentCaptor.forClass(LoteFormDTO.class);
+        verify(loteService).registrarEntrada(captor.capture());
+        LoteFormDTO lote = captor.getValue();
+        assertEquals(42L, lote.getInsumoId());
+        assertEquals("L-01", lote.getNumeroLote());
+        assertEquals(new BigDecimal("5.000"), lote.getQuantidadeInicial());
+        assertEquals(LocalDate.of(2026, 12, 1), lote.getDataEntrada());
+        assertEquals(LocalDate.of(2026, 12, 20), lote.getDataValidade());
+    }
+
+    @Test
+    void devePermitirCadastroSemLote() {
+        InsumoService insumoService = mock(InsumoService.class);
+        LoteService loteService = mock(LoteService.class);
+        InsumoFormDTO dto = new InsumoFormDTO();
+        when(insumoService.salvar(dto)).thenReturn(new Insumo());
+
+        new CadastroInsumoService(insumoService, loteService).salvar(dto);
+
+        verify(loteService, never()).registrarEntrada(any());
+    }
+
+    @Test
+    void devePropagarFalhaDoLoteParaReverterCadastro() {
+        InsumoService insumoService = mock(InsumoService.class);
+        LoteService loteService = mock(LoteService.class);
+        InsumoFormDTO dto = new InsumoFormDTO();
+        dto.setRegistrarLoteInicial(true);
+        Insumo insumo = new Insumo();
+        insumo.setId(42L);
+        when(insumoService.salvar(dto)).thenReturn(insumo);
+        when(loteService.registrarEntrada(any())).thenThrow(new RegraNegocioException("Validade inválida"));
+
+        assertThrows(RegraNegocioException.class,
+                () -> new CadastroInsumoService(insumoService, loteService).salvar(dto));
     }
 }

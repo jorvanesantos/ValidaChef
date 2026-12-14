@@ -45,10 +45,12 @@
         <a th:href="@{/movimentacoes}"
            th:classappend="${paginaAtiva == 'movimentacoes'} ? 'active' : ''"
            class="nav-link">Movimentações</a>
+        <a th:if="${usuarioAtual != null and usuarioAtual.perfil.name() == 'ADMIN_GERAL'}"
+           th:href="@{/admin/restaurantes}" class="nav-link">Todos os restaurantes</a>
     </nav>
     <div class="sidebar-footer">
         <div th:if="${usuarioAtual != null}">
-            <div class="sidebar-restaurant-name" th:text="${usuarioAtual.restaurante.nome}">Restaurante</div>
+            <div class="sidebar-restaurant-name" th:text="${usuarioAtual.restaurante != null ? usuarioAtual.restaurante.nome : 'Administração geral'}">Restaurante</div>
             <div class="sidebar-user-name" th:text="${usuarioAtual.nome}">Responsável</div>
         </div>
         <form th:action="@{/logout}" method="post">

@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS restaurante (
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuario (
     id BIGINT NOT NULL AUTO_INCREMENT,
-    restaurante_id BIGINT NOT NULL,
+    restaurante_id BIGINT NULL,
     nome VARCHAR(120) NOT NULL,
     email VARCHAR(160) NOT NULL,
     senha VARCHAR(255) NOT NULL,
@@ -43,7 +43,11 @@ CREATE TABLE IF NOT EXISTS usuario (
         REFERENCES restaurante (id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT chk_usuario_perfil CHECK (perfil IN ('ADMIN', 'FUNCIONARIO')),
+    CONSTRAINT chk_usuario_perfil CHECK (perfil IN ('ADMIN_GERAL', 'ADMIN', 'FUNCIONARIO')),
+    CONSTRAINT chk_usuario_restaurante CHECK (
+        (perfil = 'ADMIN_GERAL' AND restaurante_id IS NULL)
+        OR (perfil <> 'ADMIN_GERAL' AND restaurante_id IS NOT NULL)
+    ),
     KEY idx_usuario_restaurante (restaurante_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

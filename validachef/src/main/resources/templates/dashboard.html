@@ -10,7 +10,7 @@
     <div class="main-area">
         <header th:replace="~{fragments/layout :: topbar('Painel de Validade', 'Registrar Lote', '/lotes/novo')}"></header>
 
-        <main class="content-wrapper">
+        <main class="content-wrapper" data-validade-dashboard>
             <div th:replace="~{fragments/layout :: mensagens}"></div>
 
             <div class="page-header">
@@ -37,40 +37,67 @@
                           th:text="${insumosAbaixoMinimoCount}">0</span>
                     <span class="metric-note">Necessitam reposição</span>
                 </div>
-                <div class="metric-cell">
-                    <span class="metric-label">Vencendo em breve</span>
-                    <span class="metric-value"
-                          th:classappend="${lotesProximosCount > 0} ? 'status-warn' : ''"
-                          th:text="${lotesProximosCount}">0</span>
-                    <span class="metric-note">Priorizar consumo imediato</span>
+            </section>
+
+            <section class="panel" aria-labelledby="titulo-situacao-validade">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="titulo-situacao-validade" class="panel-title">Situação dos lotes</h2>
+                        <p class="panel-subtitle">Selecione uma situação para filtrar os lotes abaixo.</p>
+                    </div>
+                    <a th:href="@{/lotes}" class="btn btn-link">Ver lotes</a>
                 </div>
-                <div class="metric-cell">
-                    <span class="metric-label">Lotes vencidos</span>
-                    <span class="metric-value"
-                          th:classappend="${lotesVencidosCount > 0} ? 'status-danger' : ''"
-                          th:text="${lotesVencidosCount}">0</span>
-                    <span class="metric-note">Aguardando descarte</span>
+                <div class="validade-resumo">
+                    <div class="validade-grafico"
+                         th:classappend="${totalLotesCount == 0} ? 'validade-grafico-vazio' : ''"
+                         th:style="|--vencidos: ${percentualVencidos}%; --alerta: ${percentualVencidosEProximos}%;|"
+                         aria-hidden="true">
+                        <div class="validade-grafico-centro">
+                            <strong th:text="${totalLotesCount}">0</strong>
+                            <span>lotes</span>
+                        </div>
+                    </div>
+                    <div class="validade-legenda">
+                        <p th:if="${totalLotesCount == 0}" class="validade-vazio">Nenhum lote disponível em estoque.</p>
+                        <button type="button" class="validade-legenda-item" data-validade-filtro="VENCIDO" aria-pressed="false" aria-controls="tabela-validade-dashboard">
+                            <span class="validade-marcador validade-marcador-vencido" aria-hidden="true"></span>
+                            <span>Vencidos</span>
+                            <strong th:text="${lotesVencidosCount}">0</strong>
+                        </button>
+                        <button type="button" class="validade-legenda-item" data-validade-filtro="PROXIMOS" aria-pressed="false" aria-controls="tabela-validade-dashboard">
+                            <span class="validade-marcador validade-marcador-alerta" aria-hidden="true"></span>
+                            <span>Vencem hoje ou em breve</span>
+                            <strong th:text="${lotesProximosCount}">0</strong>
+                        </button>
+                        <button type="button" class="validade-legenda-item" data-validade-filtro="DENTRO_DO_PRAZO" aria-pressed="false" aria-controls="tabela-validade-dashboard">
+                            <span class="validade-marcador validade-marcador-prazo" aria-hidden="true"></span>
+                            <span>Dentro do prazo</span>
+                            <strong th:text="${lotesNoPrazoCount}">0</strong>
+                        </button>
+                        <button type="button" class="btn btn-link validade-mostrar-todos" data-validade-filtro="TODOS" aria-pressed="true" aria-controls="tabela-validade-dashboard">Mostrar todos os lotes</button>
+                    </div>
                 </div>
             </section>
 
             <section class="panel" aria-labelledby="titulo-alertas">
                 <div class="panel-header">
                     <div>
-                        <h2 id="titulo-alertas" class="panel-title">Lotes em alerta ou vencidos</h2>
+                        <h2 id="titulo-alertas" class="panel-title">Lotes em estoque</h2>
                         <p class="panel-subtitle">Ordenados da menor data de validade para a maior.</p>
                     </div>
                     <a th:href="@{/lotes}" class="btn btn-secondary">Ver todos os lotes</a>
                 </div>
 
-                <div th:if="${#lists.isEmpty(lotesEmAlerta)}" class="empty-state">
-                    <h3 class="empty-title">Nenhum lote vencido ou próximo do vencimento</h3>
-                    <p class="empty-description">Os lotes ativos estão dentro do prazo de segurança ou ainda não foram registrados no estoque.</p>
+                <div th:if="${#lists.isEmpty(lotesDisponiveis)}" class="empty-state">
+                    <h3 class="empty-title">Nenhum lote disponível em estoque</h3>
+                    <p class="empty-description">Registre uma entrada para acompanhar os prazos de validade.</p>
                     <a th:if="${totalInsumos == 0}" th:href="@{/insumos/novo}" class="btn btn-primary">Cadastrar primeiro insumo</a>
                     <a th:if="${totalInsumos > 0}" th:href="@{/lotes/novo}" class="btn btn-primary">Registrar primeiro lote</a>
                 </div>
 
-                <div th:if="${!#lists.isEmpty(lotesEmAlerta)}" class="table-scroll">
-                    <table class="data-table">
+                <div th:if="${!#lists.isEmpty(lotesDisponiveis)}" class="table-scroll">
+                    <p class="validade-resultado" data-validade-resultado aria-live="polite"></p>
+                    <table id="tabela-validade-dashboard" class="data-table">
                         <thead>
                         <tr>
                             <th>Lote</th>
@@ -83,7 +110,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="item : ${lotesEmAlerta}">
+                        <tr th:each="item : ${lotesDisponiveis}" th:attr="data-validade-status=${item.statusValidade.name()}">
                             <td class="mono" th:text="${item.lote.numeroLote != null ? item.lote.numeroLote : '#' + item.lote.id}">LOTE-01</td>
                             <td>
                                 <div th:text="${item.lote.insumo.nome}">Insumo</div>
@@ -97,7 +124,7 @@
                             <td class="mono" th:text="${#temporals.format(item.lote.dataValidade, 'dd/MM/yyyy')}">01/01/2026</td>
                             <td>
                                 <span class="status-label"
-                                      th:classappend="${item.statusValidade.name() == 'VENCIDO'} ? 'status-danger' : 'status-warn'"
+                                      th:classappend="${item.statusValidade.name() == 'VENCIDO'} ? 'status-danger' : (${item.statusValidade.name() == 'DENTRO_DO_PRAZO'} ? 'status-ok' : 'status-warn')"
                                       th:text="${item.statusValidade.descricao}">Status</span>
                             </td>
                             <td class="text-right">

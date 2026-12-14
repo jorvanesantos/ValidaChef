@@ -23,6 +23,11 @@ public class DashboardController {
         model.addAttribute("insumosAbaixoMinimoCount", resumo.getInsumosAbaixoMinimoCount());
         model.addAttribute("lotesVencidosCount", resumo.getLotesVencidosCount());
         model.addAttribute("lotesProximosCount", resumo.getLotesProximosCount());
+        model.addAttribute("lotesNoPrazoCount", resumo.getLotesNoPrazoCount());
+        model.addAttribute("totalLotesCount", resumo.getTotalLotesCount());
+        model.addAttribute("percentualVencidos", resumo.getPercentualVencidos());
+        model.addAttribute("percentualVencidosEProximos", resumo.getPercentualVencidosEProximos());
+        model.addAttribute("lotesDisponiveis", resumo.getLotesDisponiveis());
         model.addAttribute("lotesEmAlerta", resumo.getLotesEmAlerta());
         model.addAttribute("insumosAbaixoMinimo", resumo.getInsumosAbaixoMinimo());
         model.addAttribute("movimentacoesRecentes", resumo.getMovimentacoesRecentes());

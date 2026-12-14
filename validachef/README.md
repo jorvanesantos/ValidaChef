@@ -1,47 +1,42 @@
-# ValidaChef
+# ValidaChef — projeto Maven
 
-Sistema web de gestão de insumos, lotes e controle de validade desenvolvido para restaurantes e *dark kitchens*.
+Aplicação web de controle de insumos para restaurantes e dark kitchens. Usa Java 25, Maven, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Hibernate, MySQL, Thymeleaf, HTML, CSS e JavaScript.
 
-## Objetivo
+## Preparação
 
-Auxiliar cozinhas profissionais no controle organizado de matérias-primas, rastreabilidade de lotes e acompanhamento de datas de validade, priorizando o consumo dos itens que vencem primeiro (PVPS/FEFO), evitando desperdícios e mantendo histórico auditável das movimentações.
+1. Instale o **JDK 25**. Para usar comandos `mvn`, instale o Maven e disponibilize-o no `PATH`.
+2. Inicie o MySQL e execute [database/01_criacao_banco.sql](database/01_criacao_banco.sql) no phpMyAdmin ou MySQL Workbench. O script cria as cinco tabelas caso não existam; não apaga nem migra tabelas antigas.
+3. Configure a conexão se os padrões não corresponderem ao seu ambiente.
 
-## Tecnologias
+As configurações estão em [application.properties](src/main/resources/application.properties). Padrões: servidor web na porta `8080`, banco `validachef` em `localhost:3306` e usuário `root`, com senha vazia. Ajuste por variáveis de ambiente `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` e `DB_PASSWORD`, ou por `application-local.properties` local e ignorado pelo Git. Nunca envie senhas para o repositório.
 
-- **Java 21**
-- **Spring Boot 3.4.3** (Web/MVC, Spring Security, Spring Data JPA, Validation)
-- **Maven**
-- **MySQL** (Hibernate / MySQL Connector)
-- **Thymeleaf**
-- **HTML5, CSS3 e JavaScript puro**
+O Hibernate usa `spring.jpa.hibernate.ddl-auto=validate`: ele verifica a compatibilidade das tabelas ao iniciar, mas **não cria nem atualiza** o esquema. O script inicial não altera tabelas já existentes; em caso de incompatibilidade, investigue antes de aplicar qualquer migração.
 
-## Arquitetura do Projeto
+Ao cadastrar um insumo, é possível informar um lote inicial com quantidade, data de entrada e validade. Esse lote gera uma movimentação de entrada; outros lotes, que podem ter datas diferentes, são registrados em **Lotes e Validade**.
 
-O código-fonte em `src/main/java/com/validachef/` segue a arquitetura em camadas:
+O administrador geral acessa a lista de restaurantes e seleciona um estabelecimento para operar. Contas com senha compartilhada são inseguras e devem ser usadas apenas temporariamente em ambiente de demonstração.
 
-- `config/`: configuração de segurança (`SecurityConfig`), propriedades de estoque (`ValidaChefProperties`) e verificação de conexão MySQL (`VerificacaoConexaoMySqlConfig`).
-- `entity/`: entidades JPA mapeadas diretamente para as 5 tabelas do MySQL (`Restaurante`, `Usuario`, `Insumo`, `Lote`, `Movimentacao`).
-- `enums/`: domínios de estado e classificação (`CategoriaInsumo`, `PerfilUsuario`, `StatusValidade`, `TipoMovimentacao`, `UnidadeMedida`).
-- `repository/`: interfaces `JpaRepository` com consultas JPQL isoladas por `restaurante_id`.
-- `service/`: regras de negócio, isolamento multi-restaurante, cálculo de saldo consolidado e movimentações (`CadastroRestauranteService`, `DashboardService`, `InsumoService`, `LoteService`, `MovimentacaoService`, `UsuarioAutenticadoService`, `UsuarioDetailsService`).
-- `dto/`: objetos de transferência e formulários validados com Bean Validation.
-- `controller/`: rotas MVC (`HomeController`, `AuthController`, `DashboardController`, `InsumoController`, `LoteController`, `MovimentacaoController`).
+## Executar
 
-## Banco de Dados (MySQL / XAMPP)
+No VS Code, abra [ValidaChefApplication.java](src/main/java/com/validachef/ValidaChefApplication.java) e clique em **Run** acima de `main`. Ou, com Java 25 e Maven configurados, no terminal desta pasta:
 
-1. Inicie o serviço **MySQL** no XAMPP.
-2. Execute o script `database/01_criacao_banco.sql` no phpMyAdmin ou MySQL Workbench para criar o banco `validachef` e as cinco tabelas (`restaurante`, `usuario`, `insumo`, `lote`, `movimentacao`).
-3. A modelagem completa e o diagrama ER estão documentados em `docs/modelagem-banco.md`.
-4. As credenciais podem ser ajustadas via variáveis de ambiente (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) ou arquivo local não versionado `application-local.properties`.
-
-## Execução e Testes
-
-```bash
-# Executar testes unitários, de conexão e das páginas MVC
-mvn test
-
-# Iniciar a aplicação localmente
+```powershell
 mvn spring-boot:run
 ```
 
-Após iniciar, acesse `http://localhost:8080/`.
+Quando aparecer `Started ValidaChefApplication`, abra <http://localhost:8080/>. O MySQL precisa continuar ativo. Para encerrar, pare a execução no VS Code ou pressione `Ctrl+C` no terminal.
+
+## Testar
+
+```powershell
+mvn test
+```
+
+Os testes unitários de serviços e validade usam objetos simulados; `ConexaoBancoTest` e `PaginasMvcTest` iniciam o contexto Spring e precisam do banco `validachef` acessível e com as tabelas criadas. `PaginasMvcTest` verifica a renderização das páginas com filtros de segurança desativados; não substitui testes completos de autenticação no navegador.
+
+`src/test` contém esses testes e deve permanecer no projeto. `target` contém resultados gerados pelo Maven e é ignorada pelo Git.
+
+## Onde encontrar mais informações
+
+- [Visão geral, funcionalidades e execução](../README.md)
+- [Modelagem das tabelas e relacionamentos](docs/modelagem-banco.md)

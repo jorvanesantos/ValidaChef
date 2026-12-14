@@ -5,6 +5,7 @@ import com.validachef.dto.ResumoEstoqueInsumoDTO;
 import com.validachef.entity.Insumo;
 import com.validachef.enums.CategoriaInsumo;
 import com.validachef.enums.UnidadeMedida;
+import com.validachef.service.CadastroInsumoService;
 import com.validachef.service.InsumoService;
 import com.validachef.service.RegraNegocioException;
 import jakarta.validation.Valid;
@@ -26,9 +27,11 @@ import java.util.List;
 public class InsumoController {
 
     private final InsumoService insumoService;
+    private final CadastroInsumoService cadastroInsumoService;
 
-    public InsumoController(InsumoService insumoService) {
+    public InsumoController(InsumoService insumoService, CadastroInsumoService cadastroInsumoService) {
         this.insumoService = insumoService;
+        this.cadastroInsumoService = cadastroInsumoService;
     }
 
     @GetMapping
@@ -85,9 +88,10 @@ public class InsumoController {
         }
 
         try {
-            insumoService.salvar(dto);
+            cadastroInsumoService.salvar(dto);
             redirectAttributes.addFlashAttribute("sucesso",
-                    edicao ? "Insumo atualizado com sucesso." : "Insumo cadastrado com sucesso.");
+                    edicao ? "Insumo atualizado com sucesso."
+                            : (dto.isRegistrarLoteInicial() ? "Insumo e lote inicial cadastrados com sucesso." : "Insumo cadastrado com sucesso."));
             return "redirect:/insumos";
         } catch (RegraNegocioException ex) {
             model.addAttribute("erro", ex.getMessage());
